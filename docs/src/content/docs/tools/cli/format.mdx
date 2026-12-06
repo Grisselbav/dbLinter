@@ -14,7 +14,8 @@ Therefore, the content of changed files is replaced without creating a backup.
 The character set, the byte order mark and the line separator of a file are preserved.
 Files that cannot be formatted, for example due to syntax errors, are left unchanged.
 The reason is logged in the [log file](/dbLinter/tools/cli/options/#logging).
-The command returns exit code `1` if a formatted file cannot be written, otherwise `0`.
+The command returns exit code `1` if a formatted file cannot be written, an option is invalid, or the
+language server reports an error (for example, an authentication error). Otherwise, it returns `0`.
 
 ## Syntax
 
@@ -34,7 +35,10 @@ Unset formatter options use their default values.
 Like any other option, a formatter option can also be set using an environment variable.
 For example, `DBLINTER_TAB_SIZE=2` for `tabSize`.
 Store the formatter options in a [property file](/dbLinter/tools/cli/options/#properties-file)
-to share them within a team.
+to share them within a team. A `dblinter.properties` file in the workspace is loaded automatically.
+If an option is set in more than one place, the [order of precedence](/dbLinter/tools/cli/options/#order-of-precedence)
+applies. For example, `--leadingComma=true` on the command line overrides `leadingComma=false` in `dblinter.properties`.
+Option names are case-sensitive. Unknown options and invalid values are reported before any file is formatted.
 
 ## Argument Syntax
 
@@ -117,7 +121,7 @@ Processed examples/Core-G-1310.sql (22/25) in 0.003 sec.
 Processed examples/Core-G-1920.sql (23/25) in 0.002 sec.
 Processed examples/Core-G-1910.sql (24/25) in 0.010 sec. Formatted.
 Processed install.sql (25/25) in 0.165 sec.
-Formatted 12 of 25 files.
+Formatted 12 of 25 files in 1.873 sec.
 ```
 
 ## Formatter Options
@@ -162,7 +166,18 @@ Tokens in [conditional compilation directives](https://github.com/IslandSQL/Isla
 and in [shallow parsed clauses](https://github.com/IslandSQL/IslandSQL/blob/main/limitations.md#shallow-parsed-clauses)
 are indented according to the formatter options, but otherwise the original whitespace is preserved.
 
+Expanded case expressions are aligned to the column of `CASE`: `WHEN` and `ELSE` one level deeper, `END` at the
+column of `CASE`, also when `CASE` does not start the line (e.g. `put_line(case`, `x = case`, `|| case`).
+If a line of the case expression would exceed [`maxLineSize`](#maxlinesize), `CASE` starts a new line, provided that all lines of the
+case expression then fit.
+
+Likewise, the arguments of a call that does not start its line are aligned to the first token of the call (e.g.
+`put_line(f(` or `x = pkg.f(`), the closing parenthesis at its column. The value after `:=`, `=>` or `DEFAULT` starts
+on a new line if a line of it would exceed [`maxLineSize`](#maxlinesize) and fewer lines exceed it on the new line.
+
 Leading comments are indented according to the current indentation level.
+Comments before a keyword that ends a branch or a block in PL/SQL (e.g. `end`, `elsif`, `else`, `when`, `exception`)
+belong to the preceding content and are indented like it.
 The indentation of consecutive lines within multiline comments is determined by the difference in indentation between the comment token and the subsequent line.
 
 ## Styles
@@ -180,6 +195,7 @@ can be formatted differently due to the optional nature of line breaks in variou
 - The following options are irrelevant with this strategy:
     - [`parameterDeclarationStyle`](#parameterdeclarationstyle)
     - [`inListStyle`](#inliststyle)
+    - [`subqueryStyle`](#subquerystyle)
     - [`blankLinesBetweenStatementMode`](#blanklinesbetweenstatementmode)
     - [`minStatementLines`](#minstatementlines)
 
@@ -228,6 +244,22 @@ from
    tab2;
 ```
 
+Every clause starts with its keywords on a dedicated line, the content follows on the next line, one level deeper.
+This also applies to joins, `on`/`using` with [`joinOnKeywordOnSeparateLine = true`](#true-3), `offset`, `fetch` and
+`for update`:
+
+```sql
+select
+   d.dname,
+   e.ename
+from
+   dept d
+join
+   emp e on e.deptno = d.deptno
+where
+   e.sal > 1000;
+```
+
 #### `RIGHT_ALIGNED_KEYWORDS` (default)
 
 ```sql
@@ -235,6 +267,17 @@ select col1,
        col2
   from tab1,
        tab2;
+```
+
+The first word of a clause is right-aligned to the end of the main keyword (`select`). A first word that is longer than
+the main keyword, such as `natural` of `natural join`, starts in the column of the main keyword instead:
+
+```sql
+select d.dname,
+       e.ename
+  from dept d
+natural join emp e
+ where e.sal > 1000;
 ```
 
 #### `LEFT_ALIGNED_KEYWORDS_ALIGN_CONTINUATIONS`
@@ -262,6 +305,55 @@ select col1,
        col2
 from   tab1,
        tab2;
+```
+
+Like `RIGHT_ALIGNED_KEYWORDS`, but the first word of a clause starts in the column of the main keyword (`select`) and
+the next token is padded to the end of the main keyword plus one space. This is the content of the clause or the
+second word of a keyword such as `left join` or `group by`. A first word that is longer than the main keyword, such
+as `natural` of `natural join`, is followed by a single space:
+
+```sql
+select d.dname,
+       count(*) as emp_count
+from   dept d
+left   join emp e on e.deptno = d.deptno
+and    e.sal > 1000
+natural join locations l
+group  by d.dname;
+```
+
+### `alignListElementsWithFirstElement`
+
+Align the subsequent elements of a list in a clause of a DML statement with the first element.
+With `false`, they are aligned with the content of the main keyword (e.g. `SELECT`), so the main keyword determines
+the left margin of the content of all clauses.
+This option applies to the clauses of DML statements only (e.g. not to `ORDER BY` in analytic functions) and to
+[`dmlStyle = RIGHT_ALIGNED_KEYWORDS`](#right_aligned_keywords-default) and `PADDED_KEYWORDS`. It is ignored by the other DML styles.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
+
+#### `true` (default)
+
+```sql
+select col1,
+       col2
+  from tab1
+ group by col1,
+          col2
+ order by col1,
+          col2;
+```
+
+#### `false`
+
+```sql
+select col1,
+       col2
+  from tab1
+ group by col1,
+       col2
+ order by col1,
+       col2;
 ```
 
 ### `parameterDeclarationStyle`
@@ -302,7 +394,11 @@ procedure p(in_param1 in integer,
 Parentheses style for IN-lists.
 
 These examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 42`](#maxlinesize). 
-This option is ignored by `LIGHTWEIGHT`.
+An IN-list is split only if its line exceeds [`maxLineSize`](#maxlinesize); the lines are filled with as many elements as fit.
+The position of the commas follows [`leadingComma`](#leadingcomma).
+`NORMALISED_EXPANDED` places one element per line.
+This option is ignored by `LIGHTWEIGHT`: an IN-list on one line that exceeds [`maxLineSize`](#maxlinesize) is filled in the `HANGING`
+style, an IN-list spanning multiple lines is kept.
 
 #### `BLOCK` (default)
 
@@ -336,6 +432,12 @@ in (11111111111, 22222222222, 33333333333,
 ### `subqueryStyle`
 
 Parentheses style for subqueries.
+The style is applied to subqueries that span multiple lines.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
+The style applies also to the selection sets (`{...}`) of the GraphQL query of JSON relational duality views.
+This option is ignored by `LIGHTWEIGHT`, which keeps the existing line breaks after the opening and before the
+closing parenthesis.
 
 #### `BLOCK` (default)
 
@@ -416,7 +518,7 @@ In other words, it can make sense to set `shortExpressionSize` to an extreme val
 
 ### `tabSize`
 
-Default: `3`, valid: `1` to `8`.<br/>
+Default: `3`, valid: `2` to `8`.<br/>
 Number of spaces per indentation level (tab).
 A statement and certain keywords within a statement increase or decrease the indentation level.
 Depending on other options such as [`dmlStyle`](#dmlstyle), [`parameterDeclarationStyle`](#parameterdeclarationstyle), [`inListStyle`](#inliststyle), and [`subqueryStyle`](#subquerystyle),
@@ -472,7 +574,7 @@ The semantics are the same as for [LSP FormattingOptions insertFinalNewline](htt
 
 Strategy for inserting blank lines between statements. Ignored if [`formattingStrategy = LIGHTWEIGHT`](#lightweight-default).
 
-The following examples are based on the options [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 33`](#maxlinesize).
+The following examples are based on the options [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 40`](#maxlinesize).
 
 #### `NEVER`
 
@@ -480,7 +582,7 @@ Never insert blank lines between statements. This option is useful for compact f
 
 ```sql
 select count(*) from t1;
-select col2
+select col2, col3
   from t1
  where col1 = 42;
 delete from t2 where col1 = 42;
@@ -494,7 +596,7 @@ Always insert a blank line between statements. This option is useful for expande
 ```sql
 select count(*) from t1;
 
-select col2
+select col2, col3
   from t1
  where col1 = 42;
 
@@ -511,7 +613,7 @@ This option is useful for controlling the spacing between statements in a more g
 ```sql
 select count(*) from t1;
 
-select col2
+select col2, col3
   from t1
  where col1 = 42;
 
@@ -531,6 +633,7 @@ Applicable only with option [`blankLinesBetweenStatementMode = BY_STATEMENT_LINE
 
 Preserve statements that fit on a single line.
 Ignored when [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
+The implementation of procedures, functions, triggers and type body methods is never preserved.
 
 #### `true` (default)
 
@@ -573,6 +676,40 @@ select ename,
              'medium'
           else
              'low'
+       end as sal_range
+  from emp;
+```
+
+### `caseResultOnSeparateLine`
+
+Place the results of expanded case expressions on separate lines, one level deeper than `WHEN` and `ELSE`.
+With `false`, a result follows `THEN` or `ELSE` on the same line.
+A result spanning multiple lines (e.g. a nested case expression) and a result on a line exceeding [`maxLineSize`](#maxlinesize) are
+placed on their own line in any case; the other results of the case expression are not affected.
+This option does not apply to case statements.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
+
+#### `true` (default)
+
+```sql
+select ename,
+       case
+          when sal > 3000 then
+             'high'
+          else
+             'low'
+       end as sal_range
+  from emp;
+```
+
+#### `false`
+
+```sql
+select ename,
+       case
+          when sal > 3000 then 'high'
+          else 'low'
        end as sal_range
   from emp;
 ```
@@ -647,6 +784,46 @@ select col1
  where col2 = 42 and
        col3 = 43 or
        col4 = 44;
+```
+
+### `moveTokensAcrossComments`
+
+Move commas and concatenation operators across a trailing comment, so that [`leadingComma`](#leadingcomma) and
+[`leadingConcatenationOperator`](#leadingconcatenationoperator) can be applied to lines with trailing comments.
+This is the only option that changes the order of tokens.
+Commas cross the comments on their line and comment lines between two elements, concatenation operators only the
+comments on their line. Hints and regions excluded from formatting are never crossed.
+
+The examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`leadingComma = true`](#true) for this input:
+
+```sql
+select 'Hello ' || -- greeting
+       ename || -- name
+       '!' as greeting, -- result
+       sal
+  from emp;
+```
+
+#### `true` (default)
+
+```sql
+select 'Hello ' -- greeting
+       || ename -- name
+       || '!' as greeting -- result
+     , sal
+  from emp;
+```
+
+#### `false`
+
+```sql
+select 'Hello '
+       || -- greeting
+       ename
+       || -- name
+       '!' as greeting, -- result
+       sal
+  from emp;
 ```
 
 ### `labelOnSeparateLine`
@@ -745,6 +922,78 @@ select e.ename, d.dname
   join dept d on e.deptno = d.deptno;
 ```
 
+### `joinOnKeywordIndented`
+
+Indent the `ON`/`USING` keyword of join clauses that starts a line with [`dmlStyle = DEDICATED_KEYWORD_LINES`](#dedicated_keyword_lines)
+(e.g. with [`joinOnKeywordOnSeparateLine = true`](#true-3)).
+The keyword is placed one level deeper than the join keyword, followed by the condition or the column list on the
+same line.
+Continuation lines of the condition are aligned to `ON`.
+This option is ignored by the other DML styles.
+
+#### `true`
+
+```sql
+select
+   d.dname,
+   e.ename
+from
+   dept d
+left join
+   emp e
+   on e.deptno = d.deptno
+   and e.sal > 1000;
+```
+
+#### `false` (default)
+
+```sql
+select
+   d.dname,
+   e.ename
+from
+   dept d
+left join
+   emp e
+on
+   e.deptno = d.deptno
+   and e.sal > 1000;
+```
+
+### `singleNamedQueryOnWithLine`
+
+Place the named query of a `WITH` clause on the line of `WITH` if it is the only element of the clause (no further
+named query, no PL/SQL declaration).
+The query is indented one level deeper than `WITH`, the closing parenthesis is placed at the column of `WITH`.
+This option applies to all DML styles.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
+
+#### `true`
+
+```sql
+with sample as (
+   select client_id,
+          submission_date
+     from main_summary
+)
+select *
+  from sample;
+```
+
+#### `false` (default)
+
+```sql
+with
+   sample as (
+      select client_id,
+             submission_date
+        from main_summary
+   )
+select *
+  from sample;
+```
+
 ## Spacing
 
 ### `spaceAfterComma`
@@ -788,6 +1037,32 @@ begin
 end;
 ```
 
+### `spaceAfterLeadingComma`
+
+Insert a space after commas at the start of a line (leading commas, see [`leadingComma`](#leadingcomma)).
+For these commas, this option takes precedence over [`spaceAfterComma`](#spaceaftercomma).
+The examples use [`leadingComma = true`](#true).
+
+#### `true` (default)
+
+```sql
+select ename
+     , sal
+     , comm
+  from emp
+ where deptno in (10, 20);
+```
+
+#### `false`
+
+```sql
+select ename
+      ,sal
+      ,comm
+  from emp
+ where deptno in (10, 20);
+```
+
 ### `spaceAroundOperators`
 
 Insert spaces around operators.
@@ -811,13 +1086,13 @@ Add spaces after opening and before closing parentheses.
 #### `true`
 
 ```sql
-select ( 1 + 2 ) * 3, json { 'key': 'value' }, json [ 1, 2, 3 ];
+select ( 1 + 2 ) * 3, json{ 'key': 'value' }, json[ 1, 2, 3 ];
 ```
 
 #### `false` (default)
 
 ```sql
-select (1 + 2) * 3, json {'key': 'value'}, json [1, 2, 3];
+select (1 + 2) * 3, json{'key': 'value'}, json[1, 2, 3];
 ```
 
 ### `spaceAroundParentheses`
@@ -836,7 +1111,7 @@ select 1 * (2 + 3) * 4;
 select 1 *(2 + 3)* 4;
 ```
 
-To achieve a more condensed expression, combine this option with [`spaceAroundOperators = false`](#false-6).
+To achieve a more condensed expression, combine this option with [`spaceAroundOperators = false`](#false-10).
 
 ```sql
 select 1*(2+3)*4;
@@ -858,10 +1133,25 @@ select round (42.42), json [42], json {'key': 'value'};
 
 ```sql
 select round(42.42), json[42], json{'key': 'value'};
-
 ```
 
 ## Alignment
+
+### `maxAlignmentPadding`
+
+Default: `30`, valid: `1` to `1000`.<br/>
+Maximum number of spaces an alignment adds before a token. Applies to all alignment options.
+Per aligned column, only the tokens whose column is at most the smallest column plus `maxAlignmentPadding` are aligned.
+The tokens further right keep a single space.
+
+The example uses [`alignColumnAliases = true`](#true-default-13).
+
+```sql
+select 'G-1080'   as rule_name,
+       'Examples' as eset_name,
+       1          as nc_number,
+       'The expression "emp.salary > co_max_salary" is used in both sides of the "or" operator.' as diag_message;
+```
 
 ### `alignTypeDeclarations`
 
@@ -1084,4 +1374,29 @@ select first_name,
   from employees
  where phone_number is null -- we need to gather missing phone numbers
 /
+```
+
+### `alignValuesRows`
+
+Aligns the elements of the rows of values clauses with two or more rows column by column.
+A column whose elements are numeric literals and `null` only is right-aligned, any other column is left-aligned.
+An element that would push a row beyond [`maxLineSize`](#maxlinesize) is not aligned, the row continues at the next column with room.
+When enabled, `NORMALISED_EXPANDED` keeps each row on one line, unless it does not fit.
+
+#### `true` (default)
+
+```sql
+insert into emp (empno, ename, job, comm)
+values (7499, 'ALLEN', 'SALESMAN',   300),
+       (7521, 'WARD',  'SALESMAN',     0),
+       (7839, 'KING',  'PRESIDENT', null);
+```
+
+#### `false`
+
+```sql
+insert into emp (empno, ename, job, comm)
+values (7499, 'ALLEN', 'SALESMAN', 300),
+       (7521, 'WARD', 'SALESMAN', 0),
+       (7839, 'KING', 'PRESIDENT', null);
 ```
