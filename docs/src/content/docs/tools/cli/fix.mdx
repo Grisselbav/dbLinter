@@ -1,0 +1,119 @@
+---
+title: fix
+description: fix command
+sidebar:
+  order: 47
+---
+
+This command applies quick fixes to SQL and PL/SQL code in the workspace,
+like [Fix all problems](/dbLinter/tools/vscode/quick-fixes/#fix-all-problems) in VS Code.
+This feature is only available with an [Essential](/dbLinter/getting-started/essential-subscription/)
+or [Professional Subscription](/dbLinter/getting-started/professional-subscription/).
+
+For each problem, the first quick fix that is part of "Fix all problems" is applied.
+Quick fixes with overlapping changes are applied in a later run, after the file has been analysed again.
+Therefore, a file is analysed and fixed repeatedly until no quick fix is left or the maximum number of runs is reached.
+If the quick fixes of a run would cause syntax errors, the result of the previous run is kept.
+Files with syntax errors are skipped.
+
+The files are changed in place. They are expected to be under version control.
+Therefore, the content of changed files is replaced without creating a backup.
+The character set, the byte order mark and the line separator of a file are preserved.
+
+The command returns the following exit codes:
+
+- `0`: Success, also if problems without quick fixes remain.
+- `1`: A file cannot be written, the access token does not allow quick fixes, or the language server reports an error (for example, an authentication error).
+- `2`: An option or argument is invalid.
+- `3`: Files would be changed in a dry run.
+
+## Syntax
+
+```
+dblinter [<options>] fix [<args>]
+```
+
+## Options
+
+See [Options](/dbLinter/tools/cli/options/).
+Mandatory options are `tenantName`, `userName`, `accessToken` and `configName`.
+The quick fixes are based on the rules of the configuration.
+For example, the formatting is defined by the parameters of rule G-0010, not by the
+[formatter options](/dbLinter/tools/cli/format/#formatter-options) of the format command.
+
+## Argument Syntax
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Tabs>
+<TabItem label="in Command Line">
+```
+--<argument>=<value>
+```
+</TabItem>
+<TabItem label="in Property File">
+```
+<argument>=<value>
+```
+</TabItem>
+</Tabs>
+
+## Arguments
+
+It is not possible to set arguments using environment variables.
+Beside that, in dbLinter, both arguments and options are treated in the same way.
+Therefore, they can be used in any order. For example, they can be used before or after the command name.
+The only exception is `<paths...>`, which must always be placed at the end.
+
+- `parallel`<br/>
+    The number of files fixed in parallel.
+    The default is `1`.
+
+- `ruleFilter`<br/>
+    A regular expression to filter the rules by name. The whole rule name must match.
+    For example, `G-4220|G-0010` applies only the quick fixes of these two rules.
+    By default, the quick fixes of all rules are applied.
+
+- `maxRuns`<br/>
+    The maximum number of runs per file, from `1` to `100`.
+    The default is `10`.
+
+- `dryRun`<br/>
+    If set to `true`, the changes are reported but no files are written.
+    The default is `false`.
+
+- `<paths...>`<br/>
+    The files and directories to fix.
+    By default, all files in the workspace are included/excluded according to the glob patterns defined in the configuration.
+    Any files and directories that are passed are treated as an additional filter.
+    In other words, files and directories outside of the workspace cannot be fixed.
+
+## Example
+
+```bash
+dbLinter-Demo % dbLinter fix \
+    --tenantName=Demo \
+    --userName=philipp.salvisberg+42@gmail.com \
+    --accessToken=$DBLINTER_DEMO_ACCESS_TOKEN \
+    --configName=Default \
+    --ruleFilter='G-4220|G-4230|G-23.0' \
+    examples/Core-G-42*.sql examples/Core-G-23*.sql
+```
+
+The console output looks like this:
+
+```
+Using connection to jdbc:oracle:thin:@localhost:1521/freepdb1 with user DBL_READ
+Processed examples/Core-G-2310.sql (1/11) in 0.119 sec. Applied 2 quick fixes in 2 runs.
+Processed examples/Core-G-2320.sql (2/11) in 0.022 sec.
+Processed examples/Core-G-2330.sql (3/11) in 0.026 sec. Applied 1 quick fix in 1 run.
+Processed examples/Core-G-2340.sql (4/11) in 0.005 sec. Applied 1 quick fix in 1 run.
+Processed examples/Core-G-4210.sql (5/11) in 0.101 sec.
+Processed examples/Core-G-4220.sql (6/11) in 0.047 sec. Applied 1 quick fix in 1 run.
+Processed examples/Core-G-4230.sql (7/11) in 0.044 sec. Applied 1 quick fix in 1 run.
+Processed examples/Core-G-4240.sql (8/11) in 0.020 sec.
+Processed examples/Core-G-4250.sql (9/11) in 0.009 sec.
+Processed examples/Core-G-4260.sql (10/11) in 0.012 sec.
+Processed examples/Core-G-4270.sql (11/11) in 0.025 sec.
+Applied 6 quick fixes to 5 of 11 files in 1.754 sec.
+```

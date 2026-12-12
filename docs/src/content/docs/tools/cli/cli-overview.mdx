@@ -6,7 +6,7 @@ sidebar:
 ---
 
 The dbLinter Command Line Interface (CLI) can start a language server, run checks and SQL-based tests,
-producing various output formats, and format SQL and PL/SQL code.
+producing various output formats, format SQL and PL/SQL code, and apply quick fixes.
 
 The CLI is included in the VS Code Extension, but it can also be used standalone, for example within a CI/CD pipeline.
 
@@ -107,6 +107,12 @@ Commands:
   format [<args>]              Format SQL and PL/SQL code in current directory.
     --parallel=<n>             Number of files formatted in parallel.
     <paths...>                 Files and directories to format.
+  fix [<args>]                 Apply quick fixes to SQL and PL/SQL code in current directory.
+    --parallel=<n>             Number of files fixed in parallel.
+    --ruleFilter=<regEx>       Regular expression to filter rule names (e.g. G-4220|G-0010).
+    --maxRuns=<n>              Maximum number of runs per file (1 to 100, default 10).
+    --dryRun=<boolean>         Report the changes without writing files (true, false).
+    <paths...>                 Files and directories to fix.
   test [<args>]                Run SQL-based tests.
     --outputFormats=<formats>  Comma-separated list of output formats (vscode,
                                junit).
