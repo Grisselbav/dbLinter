@@ -1,30 +1,30 @@
 ---
 name: dblinter
-description: Run the dbLinter CLI (`dblinter`) to lint, test, or format Oracle code (SQL, PL/SQL, SQL*Plus, SQLcl, APEXlang) and PostgreSQL code (SQL, PL/pgSQL, psql), including SQL in Markdown and notebooks, then act on the results. Use whenever the user asks to lint, check, analyse, or test such code with dbLinter; to format, beautify, or reformat SQL/PL/SQL, optionally with style wishes like "leading commas" or "uppercase keywords"; to check only some files or only new/changed code; to interpret or fix issues from reports like `dblinter.sarif.sarif`, `dblinter.sonarqube.json`, or `dblinter.junit.xml`; to verify the CLI install or version; or mentions `DBLINTER_*` environment variables.
+description: Run the dbLinter CLI (`dblinter`) to lint, test, or format Oracle code (SQL, PL/SQL, SQL*Plus, SQLcl, APEXlang) and PostgreSQL code (SQL, PL/pgSQL, psql), including SQL in Markdown and notebooks, then act on the results. Use whenever the user asks to lint, check, analyse, or test such code with dbLinter; to apply quick fixes or auto-fix the issues dbLinter reports ("fix all problems", "autofix"); to format, beautify, or reformat SQL/PL/SQL, optionally with style wishes like "leading commas" or "uppercase keywords"; to check only some files or only new/changed code; to interpret or fix issues from reports like `dblinter.sarif.sarif`, `dblinter.sonarqube.json`, or `dblinter.junit.xml`; to verify the CLI install or version; or mentions `DBLINTER_*` environment variables.
 license: Apache-2.0
 ---
 
 # dbLinter
 
-dbLinter is a static analysis and SQL-based testing tool for Oracle Database code (SQL, PL/SQL, SQL*Plus, SQLcl, APEXlang) and PostgreSQL code (SQL, PL/pgSQL, psql), including SQL in Markdown code blocks and SQL notebooks, from Grisselbav / United Codes. It is run via the `dblinter` CLI and produces machine-readable reports in several formats (SARIF, SonarQube, Checkstyle, JUnit, GitHub Actions, GitLab, VS Code Markdown). Its `format` command also formats SQL and PL/SQL code in place. Documentation: <https://grisselbav.github.io/dbLinter/tools/cli/cli-overview/>.
+dbLinter is a static analysis and SQL-based testing tool for Oracle Database code (SQL, PL/SQL, SQL*Plus, SQLcl, APEXlang) and PostgreSQL code (SQL, PL/pgSQL, psql), including SQL in Markdown code blocks and SQL notebooks, from Grisselbav / United Codes. It is run via the `dblinter` CLI and produces machine-readable reports in several formats (SARIF, SonarQube, Checkstyle, JUnit, GitHub Actions, GitLab, VS Code Markdown). Its `format` command also formats SQL and PL/SQL code in place, and its `fix` command applies the quick fixes of reported issues in place. Documentation: <https://grisselbav.github.io/dbLinter/tools/cli/cli-overview/>.
 
 ## What this skill helps with
 
 The skill covers four things, in this order:
 
-1. **Picking the right `dblinter` invocation** for the user's task — `check` (static analysis) vs `test` (SQL-based tests) vs `format` (in-place code formatting) vs `version` (installation/version check), choosing output formats or formatter options, scoping `check`/`format` to specific files/directories or to new/changed code only, and tuning `--parallel`.
+1. **Picking the right `dblinter` invocation** for the user's task — `check` (static analysis) vs `test` (SQL-based tests) vs `fix` (in-place quick fixes) vs `format` (in-place code formatting) vs `version` (installation/version check), choosing output formats or formatter options, scoping `check`/`fix`/`format` to specific files/directories or to new/changed code only, and tuning `--parallel`.
 2. **Running the command** in the user's working directory.
-3. **Parsing the resulting reports** (especially SARIF and SonarQube JSON) to summarise issues, group by rule/severity, or guide fixes in the source files — or, for `format`, summarising which files changed.
+3. **Parsing the resulting reports** (especially SARIF and SonarQube JSON) to summarise issues, group by rule/severity, or guide fixes in the source files — or, for `fix` and `format`, summarising which files changed.
 4. **Re-checking efficiently** after fixes, by scoping the re-run to the files that changed instead of the whole workspace.
 
 If the user only asks for one of these (e.g. "just give me the command"), do that and stop.
 
 ## Checking the CLI version: only on errors
 
-**Don't run `dblinter version` before `check`, `test`, or `format`.** Run the requested command directly; it fails fast and clearly when something is wrong. Run `dblinter version` only:
+**Don't run `dblinter version` before `check`, `test`, `fix`, or `format`.** Run the requested command directly; it fails fast and clearly when something is wrong. Run `dblinter version` only:
 
 - when the user asks whether `dblinter` is installed or which version they have, or
-- after a command failed with `command not found`, `Unknown command <name>.`, or `Unknown option <name>.` for an option this skill documents. These usually mean the CLI is missing or too old (e.g. `format` needs 1.14.0 or later).
+- after a command failed with `command not found`, `Unknown command <name>.`, or `Unknown option <name>.` for an option this skill documents. These usually mean the CLI is missing or too old (e.g. `fix` and `format` need 1.14.0 or later).
 
 `dblinter version` needs no authentication and prints something like `dbLinter version 1.14.0`. If `dblinter` isn't found, don't try to install it yourself; point the user to the install instructions at <https://grisselbav.github.io/dbLinter/tools/cli/cli-overview/#installation> (Homebrew, or a downloadable ZIP; JDK 17+ required).
 
@@ -134,6 +134,35 @@ Output formats (default = all):
 
 `test` does not accept `<paths...>` — it runs the SQL-based tests defined by the configuration, not an ad-hoc subset of files. To narrow scope, adjust the configuration's included tests in the Web GUI, or use `--outputName`/`--parallel` as below.
 
+### `dblinter fix` — in-place quick fixes
+
+Applies the quick fixes of the reported issues, like "Fix all problems" in VS Code. Documentation: <https://grisselbav.github.io/dbLinter/tools/cli/fix/>.
+
+Available since dbLinter 1.14.0. On older versions, `fix` fails with `Unknown command fix.`. Run `dblinter version` and, if it's below 1.14.0, tell the user to upgrade.
+
+Syntax: `dblinter [<options>] fix [--parallel=<n>] [--ruleFilter=<regEx>] [--maxRuns=<n>] [--dryRun=<boolean>] [<paths...>]`
+
+What the command does:
+
+- **Overwrites files in place, without backups**, like `format`. Character set, byte order mark, and line separator are preserved. Run the Git preflight described under `format` first.
+- Selects files like `check` does, optionally narrowed by `<paths...>` (which must come last), including the `git diff --name-only --diff-filter=ACMR --relative <branch>` recipe for "fix my changes".
+- Per issue, it applies the first quick fix that is part of "Fix all problems". Quick fixes with overlapping changes are applied in a later run, so a file is analysed and fixed repeatedly until no quick fix is left or `--maxRuns` is reached (default `10`).
+- The quick fixes follow the rules of the configuration. The formatting by rule G-0010 uses its parameters, not formatter options; `fix` takes no formatter options.
+- Files with syntax errors are skipped. If a run would cause syntax errors, the result of the previous run is kept.
+- Always pass `--logFile=dblinter.fix.log`; warnings are written to the log file only, and no log file is written without `--logFile`.
+- Produces no report files. The console prints one `Processed <file> (i/n) in <t> sec.` line per file, with `Applied k quick fixes in r runs.` appended when the file changed, and one of `Skipped: syntax errors.`, `Stopped: quick fixes caused syntax errors.`, `Stopped: quick fixes repeat earlier changes.`, or `Maximum runs reached.` when applicable. It ends with `Applied K quick fixes to M of N files in T sec.`
+- Exit codes: `0` success (also when issues without quick fixes remain), `1` a file couldn't be written, the access token lacks the QuickFix feature (`The fix command requires the feature QuickFix.`), or the language server reports an error, `2` invalid option or argument, `3` files would change in a dry run.
+
+Arguments:
+
+- `--ruleFilter=<regEx>` — only when the user names rules ("only fix G-4220"). The whole rule name must match, e.g. `--ruleFilter='G-4220|G-0010'`. Quote it in the shell because of `|`.
+- `--maxRuns=<n>` — `1` to `100`. Pass it only when the user asks, or re-run with a higher value when files report `Maximum runs reached.`.
+- `--dryRun=true` — reports `Would apply …` without writing files. Use it only when the user asks what would change, not as a routine first step. Exit code `3` is then the expected result, not a failure.
+
+#### After fixing
+
+Report the `Applied K quick fixes to M of N files` summary and `git diff --stat` for the scope, and list the files with `Skipped:`, `Stopped:`, or `Maximum runs reached.` with the reason. Check the diff for added `@dbLinter ignore(...)` comments and point them out: they hide issues instead of fixing them, see "Acting on issues" below. Then run `check` scoped to the changed files when the user asked you to fix the issues (see "Acting on issues"); otherwise offer it.
+
 ### `dblinter format` — in-place code formatting
 
 Formats SQL and PL/SQL code using the formatter options. Documentation: <https://grisselbav.github.io/dbLinter/tools/cli/format/>.
@@ -178,10 +207,10 @@ Prints the installed CLI version, e.g. `dbLinter version 1.10.0`, and nothing el
 
 ### Other arguments worth knowing
 
-These apply to `check` and `test`, and except for `--outputName` also to `format` (see the [Options reference](https://grisselbav.github.io/dbLinter/tools/cli/options/) for the full list):
+These apply to `check` and `test`, and except for `--outputName` also to `fix` and `format` (see the [Options reference](https://grisselbav.github.io/dbLinter/tools/cli/options/) for the full list):
 
 - `--outputName=<name>` — base name of output files (default `dblinter`). E.g. `--outputName=mycheck` produces `mycheck.sarif.sarif`, `mycheck.sonarqube.json`, etc.
-- `--parallel=<n>` — files (for `check` and `format`) or tests (for `test`) processed in parallel; default `1`. Higher values are faster on machines with spare cores and RAM. For large codebases on CI, `--parallel=4` or `8` is reasonable.
+- `--parallel=<n>` — files (for `check`, `fix`, and `format`) or tests (for `test`) processed in parallel; default `1`. Higher values are faster on machines with spare cores and RAM. For large codebases on CI, `--parallel=4` or `8` is reasonable.
 - `--workspace=<dir>` — absolute path to the working directory; default is the current directory.
 - `--options=<file>` — load options and command arguments from a Java properties file. A `dblinter.properties` file in the workspace is loaded automatically, even without `--options`.
 
@@ -205,10 +234,10 @@ So properties files override environment variables, and command-line flags overr
 
 When the user asks something like "lint my SQL" or "run dbLinter":
 
-1. **Default to `check`** unless the user explicitly mentions tests, assertions, or a database connection. Use `format` only when the user asks to format, beautify, reformat, or restyle code; never format as a side effect of a lint request, because it rewrites files.
+1. **Default to `check`** unless the user explicitly mentions tests, assertions, or a database connection. Use `format` only when the user asks to format, beautify, reformat, or restyle code, and `fix` only when the user asks to fix or auto-fix issues; never format or fix as a side effect of a lint request, because both rewrite files.
 2. **Default output formats**: if the user wants a quick summary or wants you to analyse the results, run with `--outputFormats=sarif` so you have one structured file to read. If they want the full set (e.g. for CI), omit `--outputFormats` so all formats are produced.
 3. **Default `--parallel`**: leave it unset (=`1`) for small ad-hoc runs. For large workspaces (hundreds of files) suggest `--parallel=4`.
-4. **Scope `check` down whenever you can.** If the user names specific files/directories, or is iterating on a fix, pass those as `<paths...>` instead of checking the whole workspace — same rules, far less to process. If the user is asking about "my changes"/"the diff"/"new code", use `--newCodeOnly=true` **together with** `<paths...>` from `git diff --name-only --diff-filter=ACMR <referenceBranch>` (see the Git preflight above) — `--newCodeOnly` alone does not limit which files are analysed, only which issues are reported, so skipping the `<paths...>` part throws away the runtime benefit the user is actually asking for. Fall back to a full, unscoped `check` for a first-time run, a pre-release/CI gate, or whenever the user wants the complete picture.
+4. **Scope `check` (and `fix`) down whenever you can.** If the user names specific files/directories, or is iterating on a fix, pass those as `<paths...>` instead of checking the whole workspace — same rules, far less to process. If the user is asking about "my changes"/"the diff"/"new code", use `--newCodeOnly=true` **together with** `<paths...>` from `git diff --name-only --diff-filter=ACMR <referenceBranch>` (see the Git preflight above) — `--newCodeOnly` alone does not limit which files are analysed, only which issues are reported, so skipping the `<paths...>` part throws away the runtime benefit the user is actually asking for. Fall back to a full, unscoped `check` for a first-time run, a pre-release/CI gate, or whenever the user wants the complete picture.
 5. **Run from the right directory**. The user's source files must be in (or under) the working directory. If the user invokes you from a directory that doesn't look like a database code project, ask before running.
 6. **Run the requested command directly**, without a `dblinter version` call first. Check the version only after a failure, as described in "Checking the CLI version: only on errors" above.
 
@@ -254,6 +283,25 @@ SQL-based tests, JUnit only:
 dblinter test --outputFormats=junit --parallel=4
 ```
 
+Apply the quick fixes of all issues in the workspace:
+
+```bash
+dblinter fix --logFile=dblinter.fix.log
+```
+
+Apply only the quick fixes of two rules to the files changed relative to the local `main` branch:
+
+```bash
+dblinter fix --logFile=dblinter.fix.log --ruleFilter='G-4220|G-4230' \
+  $(git diff --name-only --diff-filter=ACMR --relative main)
+```
+
+Show what `fix` would change, without writing files:
+
+```bash
+dblinter fix --logFile=dblinter.fix.log --dryRun=true
+```
+
 Format the whole workspace with the configured/default formatter settings:
 
 ```bash
@@ -286,6 +334,7 @@ The simplest forms also work and use sensible defaults:
 ```bash
 dblinter check
 dblinter test
+dblinter fix
 dblinter format
 dblinter version
 ```
@@ -297,7 +346,7 @@ Use `bash_tool` (or whichever shell tool is available) from the user's working d
 A few practical notes:
 
 - `dblinter check` can take a while on large codebases. Stream output rather than buffering silently.
-- `check` and `test` exit with a non-zero status when issues exist (so `set -e` scripts will halt). When running it yourself, treat a non-zero exit as **expected** if the report files were produced — that is the linter doing its job, not a tool failure. Read the report before deciding. `format` is different: exit code `1` means a formatted file couldn't be written, which is a real failure.
+- `check` and `test` exit with a non-zero status when issues exist (so `set -e` scripts will halt). When running it yourself, treat a non-zero exit as **expected** if the report files were produced — that is the linter doing its job, not a tool failure. Read the report before deciding. `fix` and `format` are different: exit code `1` is a real failure (e.g. a file couldn't be written), and for `fix --dryRun=true` exit code `3` means files would change.
 - The CLI produces files like `dblinter.sarif.sarif` (yes, the extension is doubled — `.sarif` base name + `.sarif` format suffix). Don't rename this expecting the tool to follow; that is the actual filename.
 
 ## Parsing the output
@@ -316,10 +365,11 @@ For `test` runs, parse `dblinter.junit.xml` similarly — failed `<testcase>` el
 
 When the user asks you to **fix** the issues dbLinter found:
 
-1. Parse the report and group issues by file.
-2. For each file with issues, read the source, locate the regions referenced by the report, and propose fixes consistent with the rule message. dbLinter rule ids (e.g. `Core-G-1050`) map to documented good practices — when uncertain, quote the rule message rather than guessing.
-3. Apply changes one file at a time. To verify each fix, **re-run `check` scoped to just the file(s) you changed** — pass them as `<paths...>` (e.g. `dblinter check --outputFormats=sarif path/to/fixed_file.sql`) rather than re-checking the whole workspace; it's the same rule set, applied faster. dbLinter's checks are scoped to a single file — no rule inspects or depends on other files — so there's no need to re-check the entire workspace afterward.
-4. Never silently disable rules or add suppressions to make issues go away; if a rule genuinely doesn't apply, surface that to the user and let them decide.
+1. First run `dblinter fix` (after the Git preflight), scoped like the `check` that found the issues. Then re-run `check --outputFormats=sarif` scoped to the changed files and continue with the remaining issues below. Skip this step when the user wants to review each change, and continue without it when `fix` fails with `Unknown command fix.` (dbLinter older than 1.14.0; mention the upgrade).
+2. Parse the report and group issues by file.
+3. For each file with issues, read the source, locate the regions referenced by the report, and propose fixes consistent with the rule message. dbLinter rule ids (e.g. `Core-G-1050`) map to documented good practices — when uncertain, quote the rule message rather than guessing.
+4. Apply changes one file at a time. To verify each fix, **re-run `check` scoped to just the file(s) you changed** — pass them as `<paths...>` (e.g. `dblinter check --outputFormats=sarif path/to/fixed_file.sql`) rather than re-checking the whole workspace; it's the same rule set, applied faster. dbLinter's checks are scoped to a single file — no rule inspects or depends on other files — so there's no need to re-check the entire workspace afterward.
+5. Never silently disable rules or add suppressions to make issues go away; if a rule genuinely doesn't apply, surface that to the user and let them decide. This also applies to quick fixes applied by `fix` that add an ignore marker.
 
 ## Pitfalls
 
@@ -331,5 +381,5 @@ When the user asks you to **fix** the issues dbLinter found:
 - **Always pass `--relative` to the `git diff --name-only` used for `<paths...>`.** Without it, paths are repo-root-relative, but dblinter resolves `<paths...>` relative to the current working directory — running the documented command from any subdirectory of the repo then silently finds no files to check (the paths just don't exist there). If a `--newCodeOnly` run reports zero issues unexpectedly, check whether it was run from a subdirectory without `--relative`.
 - **`--newCodeOnly=true` by itself does not limit the runtime.** It only filters which *issues* are reported, not which *files* dblinter processes — passing it without `<paths...>` still analyses the entire configured workspace. Always pair it with the changed-file list from `git diff --name-only --diff-filter=ACMR <referenceBranch>` when the user's goal (as it usually is) is to check new code *faster*, not just to see a filtered report.
 - **The double `.sarif.sarif` extension is intentional.** Don't rename outputs in scripts based on assumptions.
-- **`format` overwrites files without backups.** Always run the Git preflight from the `format` section first. Don't pass default formatter values explicitly, because that overrides settings from `DBLINTER_*` variables or properties files.
-- **`check`, `test`, and `format` are licensed features** (Essential or Professional subscription). A 401/403 from the API likely means the configured tenant lacks the right subscription — surface that rather than retrying.
+- **`fix` and `format` overwrite files without backups.** Always run the Git preflight from the `format` section first. Don't pass default formatter values explicitly, because that overrides settings from `DBLINTER_*` variables or properties files.
+- **`check`, `test`, `fix`, and `format` are licensed features** (Essential or Professional subscription). A 401/403 from the API likely means the configured tenant lacks the right subscription — surface that rather than retrying.

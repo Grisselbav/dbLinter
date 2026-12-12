@@ -5,18 +5,19 @@ sidebar:
   order: 10
 ---
 
-The dbLinter Agent Skill teaches coding agents to run `check`, `test` and `version`, scope checks to selected
-files/directories or new and changed code, interpret SARIF/SonarQube reports, and fix issues without disabling rules.
+The dbLinter Agent Skill teaches coding agents to run `check`, `test`, `fix`, `format` and `version`, scope checks to
+selected files/directories or new and changed code, interpret SARIF/SonarQube reports, apply quick fixes, format code
+with the requested style, and fix issues without disabling rules.
 See [Compatibility](/dbLinter/tools/agent-skill/compatibility/) for supported agents.
 
-It is a single `SKILL.md` file (plus a short reference for parsing report output), following the open
+It is a single `SKILL.md` file (plus short references for parsing report output and for the formatter options), following the open
 [Agent Skills](https://agentskills.io/) standard: YAML frontmatter (`name`, `description`, `license`) followed by
 Markdown instructions. Any agent that supports this standard can use it once it is installed into that agent's skills
 directory — see [Compatibility](/dbLinter/tools/agent-skill/compatibility/) for which agents that includes.
 
 The skill only teaches an agent how to *call* the CLI correctly and interpret its output — it does not install,
 configure, or authenticate the CLI itself. See the [CLI Overview](/dbLinter/tools/cli/cli-overview/) for that, and
-one of the [subscription pages](/dbLinter/getting-started/starter-subscription/) for the credentials `check`/`test`
+one of the [subscription pages](/dbLinter/getting-started/starter-subscription/) for the credentials the commands
 require.
 
 Source and license (Apache-2.0): [`skills/dblinter`](https://github.com/Grisselbav/dbLinter/tree/main/skills/dblinter)
