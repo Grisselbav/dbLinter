@@ -1,0 +1,54 @@
+---
+title: show-options
+description: show-options command
+sidebar:
+  order: 97
+---
+
+This command displays the effective [options](/dbLinter/tools/cli/options/) and their sources.
+It is useful to find out which value is used and where it comes from,
+for example when options are set in more than one place.
+
+The output is in properties file format, so it can be copied into a `dblinter.properties` file.
+The options are grouped by source in the [order of precedence](/dbLinter/tools/cli/options/#order-of-precedence):
+command line, property files, environment variables and the current directory for the `workspace`.
+The last group contains the default values of all formatter options that are not set.
+Within a group, the options are sorted by name.
+
+The values of `accessToken` and `connPassword` are masked (`***`).
+The command does not access the dbLinter server, so no access token is required.
+
+The command returns exit code `2` if an option or argument is invalid. Otherwise, it returns `0`.
+
+## Syntax
+
+```
+dblinter [<options>] show-options
+```
+
+## Example
+
+```bash
+dblinter --keywordCase=upper show-options
+```
+
+The console output looks like this (most formatter options omitted):
+
+```properties
+# command line
+keywordCase=upper
+# /home/user/project/dblinter.properties
+accessToken=***
+configName=Demo
+maxLineSize=100
+tenantName=Demo
+userName=user@example.com
+# environment variable DBLINTER_TAB_SIZE
+tabSize=2
+# current directory
+workspace=/home/user/project
+# default
+alignAssignments=true
+alignColumnAliases=true
+...
+```
