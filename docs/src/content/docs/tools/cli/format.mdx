@@ -14,8 +14,19 @@ Therefore, the content of changed files is replaced without creating a backup.
 The character set, the byte order mark and the line separator of a file are preserved.
 Files that cannot be formatted, for example due to syntax errors, are left unchanged.
 The reason is logged in the [log file](/dbLinter/tools/cli/options/#logging).
-The command returns exit code `1` if a formatted file cannot be written, an option is invalid, or the
-language server reports an error (for example, an authentication error). Otherwise, it returns `0`.
+Such files are not distinguishable from files that are already formatted, also not in a dry run.
+
+With `--dryRun=true`, the files that would change are reported, but no file is written.
+This is useful to check the formatting in a CI pipeline, using the formatter options passed to the CLI.
+To check the formatting according to the formatter options of the dbLinter configuration instead,
+use the [check](/dbLinter/tools/cli/check/) command with rule G-0010.
+
+The command returns the following exit codes:
+
+- `0`: Success.
+- `1`: A formatted file cannot be written, or the language server reports an error (for example, an authentication error).
+- `2`: An option or argument is invalid.
+- `3`: Files would be changed in a dry run.
 
 ## Syntax
 
@@ -73,6 +84,10 @@ Arguments are used when the semantics change for a command.
     To achieve better performance with higher values, you need enough free system resources.
     Also consider increasing the maximum heap space using the `JAVA_OPTS` environment variable.
     For example, `export JAVA_OPTS=-Xmx=32G` to set the maximum heap size to 32GB.
+
+- `dryRun`<br/>
+    If set to `true`, the files that would change are reported but no files are written.
+    The default is `false`.
 
 - `<paths...>`<br/>
     The files and directories to format.
