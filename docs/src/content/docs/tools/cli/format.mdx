@@ -29,6 +29,7 @@ See [Options](/dbLinter/tools/cli/options/).
 Mandatory options are `tenantName`, `userName`, `accessToken` and `configName`.
 
 Additionally, all formatter options described in the sections below, starting with [Scope](#scope), can be used.
+`dblinter help format` lists them with their valid values and defaults.
 Values are case-insensitive. For example, `--formattingStrategy=normalised_compact` and
 `--formattingStrategy=NORMALISED_COMPACT` are equivalent.
 Unset formatter options use their default values.
@@ -1151,9 +1152,12 @@ select round(42.42), json[42], json{'key': 'value'};
 ### `maxAlignmentPadding`
 
 Default: `30`, valid: `1` to `1000`.<br/>
-Maximum number of spaces an alignment adds before a token. Applies to all alignment options.
+Maximum number of spaces an alignment adds before a token. Applies to the column alignments `alignTypeDeclarations`,
+`alignColumnAliases`, `alignTableAliases`, `alignNamedArguments`, `alignAssignments`, `alignEqualityOperators`,
+`alignTrailingComments` and `alignValuesRows`.
 Per aligned column, only the tokens whose column is at most the smallest column plus `maxAlignmentPadding` are aligned.
 The tokens further right keep a single space.
+Ignored if all column alignments are disabled.
 
 The example uses [`alignColumnAliases = true`](#true-default-13).
 

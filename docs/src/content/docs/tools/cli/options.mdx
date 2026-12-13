@@ -59,7 +59,7 @@ $env:DBLINTER_ACCESS_TOKEN="IGsLxJQLnfZPFAkbMCaJntBjIaKtmYSOjnYiRTIlfYJYRggZgG"
 
 When dbLinter starts, it reads these sources once, in the following order:
 
-1. **Command line.** Use `--<option>=<value>`.
+1. **Command line.** Use `--<option>=<value>`. Other arguments starting with `-` such as `--dryRun` or `--tabSize 2` are rejected.
 2. **Property file passed via `--options`.** This is the file referenced by the `options` command-line argument.
 3. **Default property file.** This is `dblinter.properties` in the [workspace](#workspace), if present.
 4. **Property file passed via `DBLINTER_OPTIONS`.** This is the file referenced by this environment variable.
