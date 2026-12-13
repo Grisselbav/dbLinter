@@ -547,6 +547,7 @@ The semantics are the same as for [LSP FormattingOptions trimTrailingWhitespace]
 
 Default: `true`.<br/>
 Remove duplicate blank lines. In other words, blank lines are collapsed to a single blank line.
+Ignored by `NORMALISED_*`.
 
 ### `trimLeadingNewlines`
 
@@ -572,7 +573,8 @@ The semantics are the same as for [LSP FormattingOptions insertFinalNewline](htt
 
 ### `blankLinesBetweenStatementMode`
 
-Strategy for inserting blank lines between statements. Ignored if [`formattingStrategy = LIGHTWEIGHT`](#lightweight-default).
+Strategy for inserting blank lines between statements.
+Ignored by [`LIGHTWEIGHT`](#lightweight-default).
 
 The following examples are based on the options [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 40`](#maxlinesize).
 
@@ -625,15 +627,16 @@ commit;
 
 Default: `2`, valid: `1` to `1000`.<br/>
 Minimum number of lines in a statement before blank lines are added around it.
-Applicable only with option [`blankLinesBetweenStatementMode = BY_STATEMENT_LINES`](#by_statement_lines-default).
+Applies only with [`blankLinesBetweenStatementMode = BY_STATEMENT_LINES`](#by_statement_lines-default).
+Ignored by [`LIGHTWEIGHT`](#lightweight-default).
 
 ## Line Breaks Within Statements
 
 ### `preserveSingleLineStatements`
 
 Preserve statements that fit on a single line.
-Ignored when [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
 The implementation of procedures, functions, triggers and type body methods is never preserved.
+Ignored by [`NORMALISED_EXPANDED`](#normalised_expanded).
 
 #### `true` (default)
 
@@ -654,6 +657,7 @@ select col1, col2
 
 Preserve case expressions that fit on a single line.
 The case expression must not exceed the [`shortExpressionSize`](#shortexpressionsize) option.
+Ignored by [`NORMALISED_EXPANDED`](#normalised_expanded).
 
 The example uses [`shortExpressionSize = 100`](#shortexpressionsize) to demonstrate the effect of this option.
 
@@ -740,6 +744,7 @@ select col1,
 
 Place the concatenation operator `||` at the beginning of continuation lines.
 Applies only to expressions that exceed the [`shortExpressionSize`](#shortexpressionsize) option.
+[`LIGHTWEIGHT`](#lightweight-default) splits only concatenations that span multiple lines (`true`) or exceed [`maxLineSize`](#maxlinesize), with `false` it moves operators at the beginning of a line to the end of the previous line.
 
 The example uses [`shortExpressionSize = 10`](#shortexpressionsize) to demonstrate the effect of this option.
 
@@ -765,6 +770,7 @@ select col1 ||
 
 Default: `true`.<br/>
 Place logical operators (`AND`/`OR`) at the beginning of continuation lines.
+[`LIGHTWEIGHT`](#lightweight-default) does not move operators, it splits only conditions that span multiple lines (`true`) or exceed [`maxLineSize`](#maxlinesize).
 
 #### `true` (default)
 
@@ -829,6 +835,7 @@ select 'Hello '
 ### `labelOnSeparateLine`
 
 Place PL/SQL labels on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true` (default)
 
@@ -854,6 +861,7 @@ end;
 ### `loopKeywordOnSeparateLine`
 
 Place the LOOP keyword on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true`
 
@@ -879,6 +887,7 @@ end;
 ### `thenKeywordOnSeparateLine`
 
 Place the `THEN` keyword on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true`
 
@@ -904,6 +913,7 @@ end;
 ### `joinOnKeywordOnSeparateLine`
 
 Place the `ON` keyword of join clauses on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true`
 
@@ -1041,6 +1051,7 @@ end;
 
 Insert a space after commas at the start of a line (leading commas, see [`leadingComma`](#leadingcomma)).
 For these commas, this option takes precedence over [`spaceAfterComma`](#spaceaftercomma).
+Applies only with [`leadingComma = true`](#leadingcomma).
 The examples use [`leadingComma = true`](#true).
 
 #### `true` (default)
@@ -1304,6 +1315,7 @@ select col3
 ### `alignLogicalOperatorsWithKeywords`
 
 Align logical operators (`AND`/`OR`) with SQL keyword columns.
+Ignored by [`dmlStyle = DEDICATED_KEYWORD_LINES`](#dedicated_keyword_lines). `NORMALISED_*` applies it only with [`leadingLogicalOperator = true`](#leadinglogicaloperator), [`LIGHTWEIGHT`](#lightweight-default) to the operators at the beginning of a line.
 
 #### `true` (default)
 
