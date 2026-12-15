@@ -22,6 +22,10 @@ In VS Code, settings are scoped to control where they apply.
 
 In other words, use `User` settings for preferences you want everywhere, and `Workspace` settings for project-specific behaviour.
 
+An empty or blank text setting is not set, the default applies.
+To override a `User` setting with the default in a workspace, enter a blank (space) in the `Workspace` tab of the settings editor or `""` in the `settings.json` of the workspace.
+For example, a blank `Tenant Name`, `User Name` and `Access Token` in the workspace use the anonymous access although they are set in the `User` settings.
+
 ## Environment Variable Expansion
 
 String-based settings that are not restricted to a fixed set of values (unlike, for example, `Log Level`) support environment variable expansion using the `${env:NAME}` syntax, where `NAME` is the name of an environment variable.
