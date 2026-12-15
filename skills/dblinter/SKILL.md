@@ -229,6 +229,7 @@ So properties files override environment variables, and command-line flags overr
 - `--logLevel=<level>` — `off|error|warning|info|debug|trace`; default `info`.
 - `--logFile=<file>` — log file path relative to the working directory (its directory must exist); no log file is written by default.
 - `--connJdbcUrl`, `--connUserName`, `--connPassword` — JDBC connection for read-only database access; mandatory for `test` unless already configured in the Web GUI for the chosen `configName`, optional for `check` (used opportunistically for better results when available).
+- `--dialect=<dialect>` — `Auto|Generic|OracleDB|PostgreSQL`; default `Auto` (the database of the JDBC URL, otherwise detected per file). Pass `OracleDB` or `PostgreSQL` when the detection guesses wrong, e.g. PostgreSQL files without a database connection.
 
 ## Choosing the right invocation
 

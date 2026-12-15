@@ -112,6 +112,16 @@ grant select any dictionary to dbl_read;
 
 ## Local Language Server
 
+- `Dialect`<br/>
+    This is the SQL dialect for parsing SQL files in checks, SQL-based tests and the formatter. The following values are valid:<br/>
+        - `Auto`: Uses the database of the JDBC URL for read-only access (setting or Web GUI). Without a JDBC URL, the dialect is detected based on the content of each SQL file. This is the default.
+        - `Generic`: Uses a generic grammar variant for all SQL files.
+        - `OracleDB`: Uses the OracleDB grammar variant for all SQL files.
+        - `PostgreSQL`: Uses the PostgreSQL grammar variant for all SQL files.
+    <br/>
+    This setting takes precedence over the JDBC URL, e.g. set it to `PostgreSQL` in the workspace settings of PostgreSQL projects.
+    The applicable SQL-based tests and rules depend on the database of the JDBC URL, not on this setting.
+
 - `Java Bin Directory`<br/>
     This is the name of the directory that contains the `java` executable for a JDK version 17 or higher.
     If this directory is empty, the JDK included with Oracle SQL Developer for VS Code is used instead.
