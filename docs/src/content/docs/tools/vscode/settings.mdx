@@ -122,6 +122,10 @@ grant select any dictionary to dbl_read;
     This setting takes precedence over the JDBC URL, e.g. set it to `PostgreSQL` in the workspace settings of PostgreSQL projects.
     The applicable SQL-based tests and rules depend on the database of the JDBC URL, not on this setting.
 
+- `Max File Size`<br/>
+    This is the maximum file size in kilobytes (1 KB = 1024 bytes). Larger files are neither checked nor formatted, a diagnostic at the start of the file explains why. The default is `2048` (2 MB), `0` means no limit.
+    The effort for parsing grows with the size of a file. Large data scripts, e.g. with many `insert` statements, can take minutes to parse.
+
 - `Java Bin Directory`<br/>
     This is the name of the directory that contains the `java` executable for a JDK version 17 or higher.
     If this directory is empty, the JDK included with Oracle SQL Developer for VS Code is used instead.

@@ -157,6 +157,12 @@ grant select any dictionary to dbl_read;
     This option takes precedence over the JDBC URL. Use it when the detection guesses wrong, e.g. for PostgreSQL files without read-only database access.
     The applicable SQL-based tests and rules depend on the database of the JDBC URL, not on this option.
 
+## Maximum File Size
+
+- `maxFileSize`<br/>
+    This is the maximum file size in kilobytes (1 KB = 1024 bytes). The commands `check`, `fix` and `format` skip larger files with a warning per file and report the number of skipped files after the summary. The default is `2048` (2 MB), `0` means no limit.<br/>
+    The effort for parsing grows with the size of a file. Large data scripts, e.g. with many `insert` statements, can take minutes to parse. Exclude such files or increase the limit if you want to process them.
+
 ## Logging
 
 - `logLevel`<br/>
