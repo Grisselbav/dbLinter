@@ -34,7 +34,7 @@ This is useful to keep sensitive values, such as `Access Token` or `Conn Passwor
 For example:
 
 ```json
-"dblinter.AccessToken": "${env:DBLINTER_ACCESS_TOKEN}"
+"dblinter.accessToken": "${env:DBLINTER_ACCESS_TOKEN}"
 ```
 
 ## Remote Access
@@ -71,7 +71,7 @@ If you have created an account at https://dblinter.app, you can view your option
 
     | Config Name | Description |
     | ----------- | ----------- |
-    | <span style="white-space: nowrap">`Anonymous`</span> | Enables around 50 free rules from the `Essential` and `Balanced` profiles. Which is a reasonable set for any project. |
+    | <span style="white-space: nowrap">`Anonymous`</span> | Enables around 80 free rules from the `Essential` and `Balanced` profiles. Which is a reasonable set for any project. |
     | `pg` | A subset of the `Anonymous` configuration which is applicable for PostgreSQL projects. |
 
 - `Allow Insecure Tls`<br/>
@@ -143,7 +143,7 @@ grant select any dictionary to dbl_read;
     Open documents must be re-parsed for changes to take effect.
 
 - `Reference Branch`<br/>
-    Reference branch used to determine new and changed lines when `dblinter.NewCodeOnly` is enabled.
+    Reference branch used to determine new and changed lines when `dblinter.newCodeOnly` is enabled.
     Think of it as the target branch in a Git merge or pull request.
     The new and changed lines are determined by comparing the current local branch with the reference branch.
     The reference branch contains the existing code, while the local branch contains the proposed changes.
@@ -186,3 +186,14 @@ grant select any dictionary to dbl_read;
     Used when remote JVM debugging is enabled.
     Requires a restart or `reload window` to take effect.
     This setting only applies to the language server started by VS Code, rather than those started by CLI calls.
+
+## Formatter
+
+The `dblinter.formatter.*` settings define the [formatter options](/dbLinter/tools/cli/format/#formatter-options):
+[`formattingStrategy`](/dbLinter/tools/cli/format/#formattingstrategy), [`dmlStyle`](/dbLinter/tools/cli/format/#dmlstyle), [`alignListElementsWithFirstElement`](/dbLinter/tools/cli/format/#alignlistelementswithfirstelement), [`parameterDeclarationStyle`](/dbLinter/tools/cli/format/#parameterdeclarationstyle), [`inListStyle`](/dbLinter/tools/cli/format/#inliststyle), [`subqueryStyle`](/dbLinter/tools/cli/format/#subquerystyle), [`keywordCase`](/dbLinter/tools/cli/format/#keywordcase), [`identifierCase`](/dbLinter/tools/cli/format/#identifiercase), [`maxLineSize`](/dbLinter/tools/cli/format/#maxlinesize), [`shortExpressionSize`](/dbLinter/tools/cli/format/#shortexpressionsize), [`removeDuplicateBlankLines`](/dbLinter/tools/cli/format/#removeduplicateblanklines), [`trimLeadingNewlines`](/dbLinter/tools/cli/format/#trimleadingnewlines), [`blankLinesBetweenStatementMode`](/dbLinter/tools/cli/format/#blanklinesbetweenstatementmode), [`minStatementLines`](/dbLinter/tools/cli/format/#minstatementlines), [`preserveSingleLineStatements`](/dbLinter/tools/cli/format/#preservesinglelinestatements), [`preserveSingleLineCaseExpressions`](/dbLinter/tools/cli/format/#preservesinglelinecaseexpressions), [`caseResultOnSeparateLine`](/dbLinter/tools/cli/format/#caseresultonseparateline), [`leadingComma`](/dbLinter/tools/cli/format/#leadingcomma), [`leadingConcatenationOperator`](/dbLinter/tools/cli/format/#leadingconcatenationoperator), [`leadingLogicalOperator`](/dbLinter/tools/cli/format/#leadinglogicaloperator), [`moveTokensAcrossComments`](/dbLinter/tools/cli/format/#movetokensacrosscomments), [`labelOnSeparateLine`](/dbLinter/tools/cli/format/#labelonseparateline), [`loopKeywordOnSeparateLine`](/dbLinter/tools/cli/format/#loopkeywordonseparateline), [`thenKeywordOnSeparateLine`](/dbLinter/tools/cli/format/#thenkeywordonseparateline), [`joinOnKeywordOnSeparateLine`](/dbLinter/tools/cli/format/#joinonkeywordonseparateline), [`joinOnKeywordIndented`](/dbLinter/tools/cli/format/#joinonkeywordindented), [`singleNamedQueryOnWithLine`](/dbLinter/tools/cli/format/#singlenamedqueryonwithline), [`spaceAfterComma`](/dbLinter/tools/cli/format/#spaceaftercomma), [`spaceAfterCommaInDatatypes`](/dbLinter/tools/cli/format/#spaceaftercommaindatatypes), [`spaceAfterLeadingComma`](/dbLinter/tools/cli/format/#spaceafterleadingcomma), [`spaceAroundOperators`](/dbLinter/tools/cli/format/#spacearoundoperators), [`spaceInsideParentheses`](/dbLinter/tools/cli/format/#spaceinsideparentheses), [`spaceAroundParentheses`](/dbLinter/tools/cli/format/#spacearoundparentheses), [`spaceBeforeFunctionParentheses`](/dbLinter/tools/cli/format/#spacebeforefunctionparentheses), [`maxAlignmentPadding`](/dbLinter/tools/cli/format/#maxalignmentpadding), [`alignTypeDeclarations`](/dbLinter/tools/cli/format/#aligntypedeclarations), [`alignColumnAliases`](/dbLinter/tools/cli/format/#aligncolumnaliases), [`alignTableAliases`](/dbLinter/tools/cli/format/#aligntablealiases), [`alignNamedArguments`](/dbLinter/tools/cli/format/#alignnamedarguments), [`alignAssignments`](/dbLinter/tools/cli/format/#alignassignments), [`alignEqualityOperators`](/dbLinter/tools/cli/format/#alignequalityoperators), [`alignLogicalOperatorsWithKeywords`](/dbLinter/tools/cli/format/#alignlogicaloperatorswithkeywords), [`alignCommentAsterisks`](/dbLinter/tools/cli/format/#aligncommentasterisks), [`alignTrailingComments`](/dbLinter/tools/cli/format/#aligntrailingcomments), [`alignValuesRows`](/dbLinter/tools/cli/format/#alignvaluesrows).
+
+The options `tabSize`, `insertSpaces`, `trimTrailingWhitespace`, `insertFinalNewline` and `trimFinalNewlines`
+are taken from the VS Code settings `editor.tabSize`, `editor.insertSpaces`, `files.trimTrailingWhitespace`,
+`files.insertFinalNewline` and `files.trimFinalNewlines`.
+
+Use the command `Formatter Settings` to edit these settings in a separate window with a preview. See [Formatter](/dbLinter/tools/vscode/formatter/#formatter-settings).

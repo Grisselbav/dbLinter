@@ -1,54 +1,29 @@
-# Starlight Starter Kit: Basics
+# dbLinter Documentation
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+Source of the [dbLinter documentation](https://grisselbav.github.io/dbLinter/), built with [Astro Starlight](https://starlight.astro.build/).
 
-```
-npm create astro@latest -- --template starlight
-```
+## Structure
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/starlight/tree/main/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/starlight/tree/main/examples/basics)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/withastro/starlight&create_from_path=examples/basics)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwithastro%2Fstarlight%2Ftree%2Fmain%2Fexamples%2Fbasics&project-name=my-starlight-docs&repository-name=my-starlight-docs)
+| Path                    | Content                                                         |
+| ----------------------- | --------------------------------------------------------------- |
+| `src/content/docs/`     | Pages (`.mdx`), one route per file, sidebar per directory       |
+| `src/assets/images/`    | Screenshots, embedded with relative links                       |
+| `public/`               | Static assets, e.g. favicon                                     |
+| `astro.config.mjs`      | Site configuration, sidebar, plugins (links validator, mermaid) |
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Commands
 
-## 🚀 Project Structure
+Run from this directory:
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+| Command           | Action                                                     |
+| ----------------- | ---------------------------------------------------------- |
+| `bun install`     | Install dependencies                                       |
+| `bun run dev`     | Start a local dev server at `localhost:4321/dbLinter/`     |
+| `bun run build`   | Build the site to `./dist/` and validate the links         |
+| `bun run preview` | Preview the build locally                                  |
 
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   ├── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
-```
+`npm` works as well.
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+## Deployment
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
-
-Static assets, like favicons, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+A push to `main` that changes `docs/**` deploys the site to GitHub Pages via `.github/workflows/deploy-docs.yml`.

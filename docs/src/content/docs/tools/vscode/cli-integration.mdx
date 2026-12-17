@@ -6,7 +6,7 @@ sidebar:
 ---
 
 The CLI is bundled with the VS Code extensions.
-The `check` and the `test` commands can be run directly from the UI, eliminating the need for manual input.
+The `check`, `test`, `fix` and `format` commands can be run directly from the UI, eliminating the need for manual input.
 This feature is only available with an [Essential](/dbLinter/getting-started/essential-subscription/)
 or [Professional Subscription](/dbLinter/getting-started/professional-subscription/).
 
@@ -70,3 +70,30 @@ The following outputs are produced and accessible in the `Command Line` view.
 | Test Report | test.vscode.md | dbLinter Test Report as Markdown. |
 | JUnit XML Report | test.junit.xml | [JUnit](https://llg.cubic.org/docs/junit/) XML Report. |
 | Test Log | test.log | The dbLinter log file. |
+
+## Fix
+
+To apply the quick fixes of all problems to all files in the workspace, right-click on `Fix` in the view and select `Fix Workspace`.
+After confirming, unsaved editors are saved and a terminal window runs the [fix](/dbLinter/tools/cli/fix/) command.
+Changed files are overwritten without backup.
+
+The following output is produced and accessible in the `Command Line` view.
+
+| Output Name | File Name in .dblinter | Description |
+| ----------- | ---------------------- | ----------- |
+| Fix Log | fix.log | The dbLinter log file. |
+
+## Format
+
+To format all files in the workspace, right-click on `Format` in the view and select `Format Workspace`.
+After confirming, unsaved editors are saved and a terminal window runs the [format](/dbLinter/tools/cli/format/) command
+with the [formatter settings](/dbLinter/tools/vscode/settings/#formatter) of VS Code.
+Changed files are overwritten without backup. The terminal shows the progress and a summary.
+
+![CLI Format](../../../../assets/images/vscode/cli-integration.png)
+
+The following output is produced and accessible in the `Command Line` view.
+
+| Output Name | File Name in .dblinter | Description |
+| ----------- | ---------------------- | ----------- |
+| Format Log | format.log | The dbLinter log file. |

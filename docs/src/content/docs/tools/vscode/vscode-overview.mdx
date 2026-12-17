@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-The dbLinter VS Code Extension provides rule violations and quick fixes for given URIs via the included language server.
+The dbLinter VS Code Extension provides rule violations, quick fixes and formatting for given URIs via the included language server.
 It further can run SQL-based tests and CLI commands.
 
 This extension can be installed in any IDE that implement the [Visual Studio Code Extension API](https://code.visualstudio.com/api).
@@ -53,9 +53,11 @@ import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 ## Settings
 
 The default settings are for an anonymous subscription plan.
-This means that only around 50 rules are active.
+This means that only around 80 rules are active at the time of writing.
 These are the free rules from the `Essential` and `Balanced` profiles.
 Which is a reasonable set for any project using an Oracle Database.
+For PostgreSQL projects, set `dblinter.configName` to `pg` to apply only the rules applicable to PostgreSQL.
+The rules are provided centrally, not bundled with the extension, and are extended continuously.
 
 To configure the set of rules to be applied, you need at least a [Starter Subscription (Free)](/dbLinter/getting-started/starter-subscription/).
 
@@ -65,42 +67,64 @@ To configure the set of rules to be applied, you need at least a [Starter Subscr
 
 Available with an [Anonymous Subscription (Free)](/dbLinter/getting-started/anonymous-subscription/).
 
-![Manage Configuration](../../../../assets/images/vscode/g-2180-g-9601.png)
+![Checks](../../../../assets/images/vscode/g-2180-g-9601.png)
 
 ### Quick Fixes
 
 Available with an [Essential Subscription](/dbLinter/getting-started/essential-subscription/).
 
-![Manage Configuration](../../../../assets/images/vscode/g-2180-g-9601-quick-fix-context-menu.png)
+![Quick Fixes](../../../../assets/images/vscode/g-2180-g-9601-quick-fix-context-menu.png)
 
 After applying `Fix all problems`:
 
-![Manage Configuration](../../../../assets/images/vscode/g-2180-g-9601-after-fix-all-problems.png)
+![After Fix All Problems](../../../../assets/images/vscode/g-2180-g-9601-after-fix-all-problems.png)
 
 ### Ignore Issue
 
 Available with an [Anonymous Subscription (Free)](/dbLinter/getting-started/anonymous-subscription/).
 
-![Manage Configuration](../../../../assets/images/vscode/g-2180-quick-fix-context-menu.png)
+![Ignore Issue](../../../../assets/images/vscode/g-2180-quick-fix-context-menu.png)
 
 After adding the `@dbLinter ignore` marker comment:
 
-![Manage Configuration](../../../../assets/images/vscode/g-2180-after-ignore-fix.png)
+![After Ignore Issue](../../../../assets/images/vscode/g-2180-after-ignore-fix.png)
 
 ### Ignore Issues in File
 
 Available with an [Anonymous Subscription (Free)](/dbLinter/getting-started/anonymous-subscription/).
 
-![Manage Configuration](../../../../assets/images/vscode/g-2180-g-9601-ignore-in-file.png)
+![Ignore Issues in File](../../../../assets/images/vscode/g-2180-g-9601-ignore-in-file.png)
+
+### Formatter
+
+Available with an [Anonymous Subscription (Free)](/dbLinter/getting-started/anonymous-subscription/).
+
+Use `Format Document` or `Format Selection`. Code between `@formatter:off` and `@formatter:on` comments is left as is.
+
+![Format Document](../../../../assets/images/vscode/formatter.png)
+
+Configure the formatter options in the `Formatter Settings` window and compare the result with the original:
+
+![Formatter Settings](../../../../assets/images/vscode/formatter-settings.png)
+
+See [Formatter](/dbLinter/tools/vscode/formatter/) for details.
+
+### Formatting Check
+
+Available with a [Starter Subscription (Free)](/dbLinter/getting-started/starter-subscription/).
+
+Rule [G-0010](https://dblinter.app/ords/r/dblinter/dblinter-console/rules#P1000_SHOW_RULE=core%20g-0010) reports files that are not formatted according to the formatter options of the dbLinter configuration. Its quick fix formats the file and is part of `Fix all problems`.
 
 ### SQL-based Tests
 
 Available with a [Starter Subscription (Free)](/dbLinter/getting-started/starter-subscription/).
 
-![Connection Settings in VS Code](../../../../assets/images/vscode/sql-based-tests.png)
+![SQL-based Tests](../../../../assets/images/vscode/sql-based-tests.png)
 
 ### CLI Integration
 
 Available with an [Essential Subscription](/dbLinter/getting-started/essential-subscription/).
 
-![Connection Settings in VS Code](../../../../assets/images/vscode/cli-integration.png)
+The Command Line view checks, tests, fixes and formats all files in the workspace via CLI, with a log per command. See [CLI Integration](/dbLinter/tools/vscode/cli-integration/).
+
+![CLI Integration](../../../../assets/images/vscode/cli-integration.png)

@@ -16,8 +16,8 @@ hero:
 dbLinter is a tool suite for checking and improving the quality of database applications. Quality is assessed using static
 code analysis and database queries based on a centrally managed configuration.
 
-dbLinter targets all versions of Oracle Database and PostgreSQL using a predefined, configurable ruleset that is based on
-the Trivadis Coding Guidelines.
+dbLinter targets all versions of Oracle AI Database, PostgreSQL and APEXlang using a predefined, configurable ruleset
+that originated with the Trivadis Coding Guidelines and has since evolved beyond them.
 
 ## Key Features
 
@@ -33,6 +33,9 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
   <Card title="Quick Fixes" icon="approve-check-circle">
     Automatically apply quick fixes, migration scripts or mark problems to be ignored in subsequent analyses or test runs.
   </Card>
+  <Card title="Formatter" icon="bars">
+    Format SQL, PL/SQL, PL/pgSQL, APEXlang and SQL code blocks in Markdown files. In the IDE, via CLI or as quick fix. Configurable with a live preview.
+  </Card>
   <Card title="IDE Integration" icon="seti:config">
     Highlight problems while you code in VS Code, Theia IDE, VSCodium, Grok Build, Devin Desktop, Kiro or Antigravity IDE. Providing explanations with links to coding guidelines and suggested fixes.
   </Card>
@@ -43,7 +46,7 @@ import { Card, CardGrid } from "@astrojs/starlight/components";
     Provides seamless integration with any on-prem SonarQube edition. Enabling rule configuration, issue browsing, and enforcement through quality gates considering new code.
   </Card>
   <Card title="Predefined Rules" icon="list-format">
-    Extensive set of 180+ predefined rules, that can be enabled/disabled and parametrised. A rule is implemented as static code analysis check and/or SQL-based test.
+    Extensive set of 200+ predefined rules, that can be enabled/disabled and parametrised. A rule is implemented as static code analysis check and/or SQL-based test.
   </Card>
   <Card title="Custom Rules" icon="pencil">
     If the predefined rules are not enough, define your own. Either as static code analysis check, or SQL-based test, or both.
@@ -58,27 +61,28 @@ See the [dbLinter product site](https://www.united-codes.com/products/dblinter/)
 
 Here are the features that come with the different subscription plans:
 
-| Feature                                              | Anonymous (Free) | Starter (Free) | Essential | Professional |
-|------------------------------------------------------|:----------------:|:--------------:|:---------:|:------------:|
-| Number of seats                                      |    unlimited     |       1        |    1-n    |     1-n      |
-| Number of configurations                             |        -         |       1        | unlimited |  unlimited   |
-| View rules and related data                          |       yes        |      yes       |    yes    |     yes      |
-| Manage configurations                                |        -         |      yes       |    yes    |     yes      |
-| Run checks                                           |       yes        |      yes       |    yes    |     yes      |
-| Run SQL-based tests                                  |        -         |      yes       |    yes    |     yes      |
-| Ignore chosen SQL-based test findings                |        -         |      yes       |    yes    |     yes      |
-| dbLinter VS Code extension                           |       yes        |      yes       |    yes    |     yes      |
-| Run all accessible checks and tests                  |        -         |       -        |    yes    |     yes      |
-| Quick fixes in dbLinter VS Code extension            |        -         |       -        |    yes    |     yes      |
-| dbLinter CLI with SonarCloud integration             |        -         |       -        |    yes    |     yes      |
-| Manage user access                                   |        -         |       -        |    yes    |     yes      |
-| dbLinter SonarQube plugin                            |        -         |       -        |     -     |     yes      |
-| Access to dbLinter test repository                   |        -         |       -        |     -     |     yes      |
-| Custom rules, checks and SQL-based tests             |        -         |       -        |     -     |     yes      |
-| Generate Java project for checks and SQL-based tests |        -         |       -        |     -     |     yes      |
-| Manage custom validators (plugins)                   |        -         |       -        |     -     |     yes      |
-| Export rules and configurations                      |        -         |       -        |     -     |     yes      |
-| Import rules and configurations                      |        -         |       -        |     -     |     yes      |
+| Feature                                                             | Anonymous (Free) | Starter (Free) | Essential | Professional |
+|---------------------------------------------------------------------|:----------------:|:--------------:|:---------:|:------------:|
+| Number of seats                                                     |    unlimited     |       1        |    1-n    |     1-n      |
+| Number of configurations                                            |        -         |       1        | unlimited |  unlimited   |
+| View rules and related data                                         |       yes        |      yes       |    yes    |     yes      |
+| Manage configurations                                               |        -         |      yes       |    yes    |     yes      |
+| Run checks                                                          |       yes        |      yes       |    yes    |     yes      |
+| Run SQL-based tests                                                 |        -         |      yes       |    yes    |     yes      |
+| Ignore chosen SQL-based test findings                               |        -         |      yes       |    yes    |     yes      |
+| dbLinter VS Code extension                                          |       yes        |      yes       |    yes    |     yes      |
+| Format code in dbLinter VS Code extension                           |       yes        |      yes       |    yes    |     yes      |
+| Run all accessible checks and tests                                 |        -         |       -        |    yes    |     yes      |
+| Quick fixes in dbLinter VS Code extension                           |        -         |       -        |    yes    |     yes      |
+| dbLinter CLI (check, test, fix, format) with SonarCloud integration |        -         |       -        |    yes    |     yes      |
+| Manage user access                                                  |        -         |       -        |    yes    |     yes      |
+| dbLinter SonarQube plugin                                           |        -         |       -        |     -     |     yes      |
+| Access to dbLinter test repository                                  |        -         |       -        |     -     |     yes      |
+| Custom rules, checks and SQL-based tests                            |        -         |       -        |     -     |     yes      |
+| Generate Java project for checks and SQL-based tests                |        -         |       -        |     -     |     yes      |
+| Manage custom validators (plugins)                                  |        -         |       -        |     -     |     yes      |
+| Export rules and configurations                                     |        -         |       -        |     -     |     yes      |
+| Import rules and configurations                                     |        -         |       -        |     -     |     yes      |
 
 ## Rules
 

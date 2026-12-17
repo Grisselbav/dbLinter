@@ -115,13 +115,15 @@ In any case, dbLinter cannot change data in your database automatically.
 
 ### Is dbLinter changing my code?
 
-Yes, when applying quick fixes.
+Yes, when applying quick fixes or formatting code.
 
 However, you are in control.
 You decide which ones to apply.
 You decide to save or revert a change.
 
-In any case, it is recommended that you use a version control system such as Git so that you can see the changes applied by dbLinter's quick fixes.
+The CLI commands [fix](/dbLinter/tools/cli/fix/) and [format](/dbLinter/tools/cli/format/) change files in place, without a backup.
+
+In any case, it is recommended that you use a version control system such as Git so that you can see the changes applied by dbLinter.
 
 ### Are quick fixes always correct?
 

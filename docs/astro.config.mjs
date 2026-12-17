@@ -50,7 +50,7 @@ export default defineConfig({
 					autogenerate : { directory: "tools/agent-skill" },
 				},
 				{
-					label: "SonarQub Plugin",
+					label: "SonarQube Plugin",
 					autogenerate : { directory: "tools/sonarqube" },
 				},
 				{

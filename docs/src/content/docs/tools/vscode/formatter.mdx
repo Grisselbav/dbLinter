@@ -1,0 +1,62 @@
+---
+title: Formatter
+description: Formatter in the dbLinter VS Code Extension.
+sidebar:
+  order: 45
+---
+
+The formatter formats SQL, PL/SQL and PL/pgSQL code according to the [formatter options](/dbLinter/tools/cli/format/#formatter-options).
+In Markdown and APEXlang files, only the SQL and PL/SQL code blocks are formatted.
+This feature is available with all subscriptions, including the [Anonymous Subscription (Free)](/dbLinter/getting-started/anonymous-subscription/).
+
+## Activation
+
+dbLinter is the default formatter for the [languages that activate dbLinter checks](/dbLinter/tools/vscode/checks/#activation),
+unless `editor.defaultFormatter` is set for them in the user or workspace settings.
+Run the command `Use as Default Formatter` to set dbLinter as default formatter for these languages.
+
+## Format Document
+
+Use `Format Document` to format a file and `Format Selection` to format the selected code.
+Code between `@formatter:off` and `@formatter:on` comments is left as is.
+
+![Format Document](../../../../assets/images/vscode/formatter.png)
+
+Files with syntax errors and files larger than [`Max File Size`](/dbLinter/tools/vscode/settings/#local-language-server) are not formatted.
+
+## Formatter Settings
+
+The formatter options are the `dblinter.formatter.*` settings.
+The options `tabSize`, `insertSpaces`, `trimTrailingWhitespace`, `insertFinalNewline` and `trimFinalNewlines`
+are taken from the VS Code settings `editor.tabSize`, `editor.insertSpaces`, `files.trimTrailingWhitespace`,
+`files.insertFinalNewline` and `files.trimFinalNewlines`.
+
+Run the command `Formatter Settings` to edit the options of the `User` or `Workspace` settings in a separate window.
+
+![Formatter Settings](../../../../assets/images/vscode/formatter-settings.png)
+
+- **Options**<br/>
+  The options are grouped by category and can be filtered.
+  Options without effect for the current values are dimmed, with the reason.
+- **Preview**<br/>
+  Examples for SQL, PL/SQL, PL/pgSQL, APEXlang and Markdown are formatted immediately with the unsaved settings.
+  The code is editable. `Formatted` shows the result only, `Compare` shows it below the original.
+  A hint is shown while another formatter is the default for the language of the example.
+  The hint can be dismissed per language and formatter, the command `Reset Dismissed Hints` shows it again.
+- **`Save`, `Reset`, `Discard`**<br/>
+  `Save` saves the changes in the selected scope. `Reset` removes all formatter settings from the selected scope (saved with `Save`).
+  `Discard` discards all unsaved changes. Each option can also be reset individually, like `Reset Setting` in the VS Code settings editor.
+- **`From Config`**<br/>
+  Applies the formatter options of the dbLinter configuration (parameters of rule G-0010) as unsaved changes.
+- **`To Config`**<br/>
+  Saves the formatter options shown in the window in the dbLinter configuration (parameters of rule G-0010).
+  This requires the `Config` [feature](/dbLinter/tools/web-gui/security/#features) of the access token.
+
+## Formatting Check
+
+Rule [G-0010: Always format database code consistently](https://dblinter.app/ords/r/dblinter/dblinter-console/rules#P1000_SHOW_RULE=core%20g-0010)
+reports files that are not formatted according to the formatter options of the dbLinter configuration.
+Its quick fix formats the file and is part of [Fix all problems](/dbLinter/tools/vscode/quick-fixes/#fix-all-problems).
+
+The rule is available with a [Starter Subscription (Free)](/dbLinter/getting-started/starter-subscription/),
+the quick fix with an [Essential Subscription](/dbLinter/getting-started/essential-subscription/).

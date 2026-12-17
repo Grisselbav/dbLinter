@@ -36,7 +36,8 @@ flowchart
     end
 
     REST-API --config---> LS
-    LS --ignore--> REST-API
+    LS --ignore,
+          parameters--> REST-API
 ```
 
 ## Cloud Components
@@ -55,7 +56,7 @@ The following data areas are maintained in the repo:
 - Users
 - Tenants
 - Rules
-- Validators (implemetation of checks and quick fixes)
+- Validators (implementation of checks and quick fixes)
 - Configurations
 - Runtime information (sessions, logs)
 
@@ -75,6 +76,7 @@ used only by other dbLinter components. The following subjects are covered:
 | Rules   | REST              | Get the rules for generating the static rules site.      |
 | Config  | REST              | Get the configuration to run checks and SQL-based tests. |
 | Ignore  | REST              | Add test result to be ignored in subsequent runs.        |
+| Parameters | REST           | Save configuration parameters, e.g. the formatter options of G-0010. |
 
 All REST-API calls require authentication using an API key consisting of the tenant name, the user's email address and a personal access token.
 
@@ -104,37 +106,50 @@ using [Eclipse LSP4J](https://projects.eclipse.org/projects/technology.lsp4j). T
 
 The following LSP methods are implemented:
 
-| Method                                                                                                                                                           | Description                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| [initialize](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#initialize)                                             | Initialize the language server.                         |
-| [shutdown](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#shutdown)                                                 | Close the dbLinter session and free resources.          |
-| [exit](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#exit)                                                         | Exit the language server.                               |
+| Method | Description |
+| ------ | ----------- |
+| [initialize](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#initialize) | Initialize the language server. |
+| [shutdown](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#shutdown) | Close the dbLinter session and free resources. |
+| [exit](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#exit) | Exit the language server. |
 | [workspace/didChangeConfiguration](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeConfiguration) | Apply a configuration according to the client settings. |
-| [textDocument/diagnostic](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_diagnostic)                   | Get the issues for an URI.                              |
-| [textDocument/didOpen](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didOpen)                         | Add an URI and its content to the cache.                |
-| [textDocument/didChange](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didChange)                     | Update the content of an URI in the cache.              |
-| [textDocument/didClose](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didClose)                       | Remove an URI from the cache.                           |
-| [textDocument/codeAction](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_codeAction)                   | Get the quick fixes for a text range of an URI.         |
-| [codeAction/resolve](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#codeAction_resolve)                             | Apply a quick fix.                                      |
+| [workspace/didChangeWorkspaceFolders](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeWorkspaceFolders) | Update the workspace folders for `.dblinterapxignore` files. |
+| [workspace/didChangeWatchedFiles](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeWatchedFiles) | Accepted, no action. |
+| [textDocument/diagnostic](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_diagnostic) | Get the issues for an URI. |
+| [textDocument/didOpen](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didOpen) | Add an URI and its content to the cache. |
+| [textDocument/didChange](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didChange) | Update the content of an URI in the cache. |
+| [textDocument/didSave](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didSave) | Mark the content of an URI as saved. |
+| [textDocument/didClose](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didClose) | Remove an URI from the cache. |
+| [textDocument/codeAction](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_codeAction) | Get the quick fixes for a text range of an URI. |
+| [codeAction/resolve](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#codeAction_resolve) | Apply a quick fix. |
+| [textDocument/formatting](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_formatting) | Format an URI. |
+| [textDocument/rangeFormatting](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_rangeFormatting) | Format a text range of an URI. |
 
 Additionally, the Language Server implements the following non-standard JSON-RPC methods used by the [VS Code Extension](#vs-code-extension),
 the [CLI](#cli) and the [SonarQube Plugin](#sonarqube-plugin):
 
-| Method                     | Description                             |
-| -------------------------- | ----------------------------------------|
-| dbLinter/tests             | Get all SQL-based tests.                |
-| dbLinter/runTest           | Run a SQL-based test.                   |
-| dbLinter/ignoreTestResults | Save test results to be ignored.        |
-| dbLinter/hasFeature        | Check if a dbLinter feature is enabled. |
-| dbLinter/isConfigLoaded    | Check if the configuration is loaded.   |
-| dbLinter/isUriIncluded     | Check if a given URI is in the scope.   |
-| dbLinter/plsqlMetric       | Get the PL/SQL metrics for a given URI. |
-| dbLinter/rules             | Get all rules.                          |
+| Method | Description | Used by |
+| ------ | ----------- | ------- |
+| dblinter/tests | Get all SQL-based tests. | VS Code, CLI |
+| dblinter/runTest | Run a SQL-based test. | VS Code, CLI |
+| dblinter/ignoreTestResults | Save test results to be ignored. | VS Code |
+| dblinter/hasFeature | Check if a dbLinter feature is enabled. | VS Code, CLI, SonarQube |
+| dblinter/formatText | Format a text with given formatter options, e.g. for the preview of the Formatter Settings window. | VS Code |
+| dblinter/formatterConfiguration | Get the formatter options of the configuration (parameters of G-0010). | VS Code |
+| dblinter/saveFormatterConfiguration | Save formatter options in the configuration (parameters of G-0010). | VS Code |
+| dblinter/isConfigLoaded | Check if the configuration is loaded. | CLI, SonarQube |
+| dblinter/error | Get the error of loading the configuration. | CLI, SonarQube |
+| dblinter/connectInfo | Get the connect information for read-only database access. | CLI |
+| dblinter/isUriIncluded | Check if a given URI is in the scope. | CLI, SonarQube |
+| dblinter/plsqlMetric | Get the PL/SQL metrics for a given URI. | CLI, SonarQube |
+| dblinter/rules | Get all rules. | CLI, SonarQube |
+| dblinter/highlights | Get the syntax highlighting ranges for a given URI. | SonarQube |
+| dblinter/visibleTokens | Get the tokens for the copy/paste detection of a given URI. | SonarQube |
+| dblinter/executableLines | Get the lines executable by utPLSQL for code coverage of a given URI. | SonarQube |
 
 ### CLI
 
 The dbLinter Command Line Interface (CLI) is a [SpringBoot](https://spring.io/projects/spring-boot) application.
-It can start a language server and run checks and SQL-based tests, producing various output formats.
+It can start a language server, run checks and SQL-based tests, producing various output formats, apply quick fixes and format code.
 The CLI is included in the [VS Code Extension](#vs-code-extension), but it can also be used standalone,
 for example within a CI/CD pipeline.
 
@@ -142,7 +157,7 @@ for example within a CI/CD pipeline.
 
 The dbLinter VS Code Extension can be installed in any IDE that implement the [Visual Studio Code Extension API](https://code.visualstudio.com/api).
 
-The extension provides rule violations and quick fixes for given URIs via the included language server.
+The extension provides rule violations, quick fixes and formatting for given URIs via the included language server.
 It further can run SQL-based tests and CLI commands.
 
 ### SonarQube Plugin

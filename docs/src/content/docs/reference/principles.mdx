@@ -41,31 +41,23 @@ Implementing a rule using SQL-based tests is better than nothing,
 but the feedback is not as good as a diagnostic marker produced during coding.
 Nevertheless, the Oracle Data Dictionary contains a great deal of information for assessing application quality.
 
-### No Code Style
+### Code Style via One Rule
 
-Rules related to formatting are not part of the dbLinter ruleset.
+Formatting is covered by a single rule,
+[G-0010: Always format database code consistently](https://dblinter.app/ords/r/dblinter/dblinter-console/rules#P1000_SHOW_RULE=core%20g-0010).
+Its parameters are the [formatter options](/dbLinter/tools/cli/format/#formatter-options).
+The formatter applies them to whitespace, line breaks, and the case of keywords and identifiers.
 
-A formatter can be applied to a selection of code, a file, or the entire project, and deals with whitespace between tokens.
-Case conventions for keywords and identifiers are sometimes also handled by a formatter.
-All these rules are not part of dbLinter.
+Formatter options are different from other rules: some of them are mandatory and cannot be disabled, only configured.
+They need a behaviour, either explicitly or implicitly by a default. For example:
 
-However, there are a lot of similarities between formatter rules and other rules.
-SQLFluff or the ESLint Stylistic plugin use normal rules to configure the formatter.
-The impact of the formatter is something which can be shown quite well with rules.
-
-A main difference is, that some formatter rules are mandatory (e.g. setting the line length or the tab size etc.).
-As a result some rules cannot be disabled, they have to be configured.
-They need a behaviour. Either explicitly or implicitly by a default. For example:
-
-- Keyword case: upper, lower, ignore (keep)
-- Identifier case: upper, lower, pascal, camel, ignore (keep)
-- Number of spaces used for an indentation: 2, 3, 4, 8, ...
+- Keyword case: upper, lower, initcap, wordcap, preserve
+- Number of spaces used for an indentation: 2, 3, 4, ..., 8
 - Max. line length: 80, 100, 120, ...
 - Commas: leading, trailing
 
-There is an open [GitHub issue](https://github.com/Grisselbav/dbLinter/issues/45) suggesting a new rule:
-'Always format database code consistently'. This issue discusses how
-formatter rules can be integrated into dbLinter.
+Therefore, formatting is one configurable rule instead of many rules that could be disabled individually.
+See [GitHub issue #45](https://github.com/Grisselbav/dbLinter/issues/45) for the discussion that led to this approach.
 
 ### Not Contradictory
 
