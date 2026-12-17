@@ -14,8 +14,19 @@ Therefore, the content of changed files is replaced without creating a backup.
 The character set, the byte order mark and the line separator of a file are preserved.
 Files that cannot be formatted, for example due to syntax errors, are left unchanged.
 The reason is logged in the [log file](/dbLinter/tools/cli/options/#logging).
-The command returns exit code `1` if a formatted file cannot be written, an option is invalid, or the
-language server reports an error (for example, an authentication error). Otherwise, it returns `0`.
+Such files are not distinguishable from files that are already formatted, also not in a dry run.
+
+With `--dryRun=true`, the files that would change are reported, but no file is written.
+This is useful to check the formatting in a CI pipeline, using the formatter options passed to the CLI.
+To check the formatting according to the formatter options of the dbLinter configuration instead,
+use the [check](/dbLinter/tools/cli/check/) command with rule G-0010.
+
+The command returns the following exit codes:
+
+- `0`: Success.
+- `1`: A formatted file cannot be written, or the language server reports an error (for example, an authentication error).
+- `2`: An option or argument is invalid.
+- `3`: Files would be changed in a dry run.
 
 ## Syntax
 
@@ -29,6 +40,7 @@ See [Options](/dbLinter/tools/cli/options/).
 Mandatory options are `tenantName`, `userName`, `accessToken` and `configName`.
 
 Additionally, all formatter options described in the sections below, starting with [Scope](#scope), can be used.
+`dblinter help format` lists them with their valid values and defaults.
 Values are case-insensitive. For example, `--formattingStrategy=normalised_compact` and
 `--formattingStrategy=NORMALISED_COMPACT` are equivalent.
 Unset formatter options use their default values.
@@ -72,6 +84,10 @@ Arguments are used when the semantics change for a command.
     To achieve better performance with higher values, you need enough free system resources.
     Also consider increasing the maximum heap space using the `JAVA_OPTS` environment variable.
     For example, `export JAVA_OPTS=-Xmx=32G` to set the maximum heap size to 32GB.
+
+- `dryRun`<br/>
+    If set to `true`, the files that would change are reported but no files are written.
+    The default is `false`.
 
 - `<paths...>`<br/>
     The files and directories to format.
@@ -547,12 +563,12 @@ The semantics are the same as for [LSP FormattingOptions trimTrailingWhitespace]
 
 Default: `true`.<br/>
 Remove duplicate blank lines. In other words, blank lines are collapsed to a single blank line.
+Ignored by `NORMALISED_*`.
 
 ### `trimLeadingNewlines`
 
 Default: `true`.<br/>
 Trim all newlines at the start of the file before the first content line.
-However, the indentation of the first content line is preserved.
 
 ### `trimFinalNewlines`
 
@@ -572,7 +588,8 @@ The semantics are the same as for [LSP FormattingOptions insertFinalNewline](htt
 
 ### `blankLinesBetweenStatementMode`
 
-Strategy for inserting blank lines between statements. Ignored if [`formattingStrategy = LIGHTWEIGHT`](#lightweight-default).
+Strategy for inserting blank lines between statements.
+Ignored by [`LIGHTWEIGHT`](#lightweight-default).
 
 The following examples are based on the options [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 40`](#maxlinesize).
 
@@ -625,15 +642,16 @@ commit;
 
 Default: `2`, valid: `1` to `1000`.<br/>
 Minimum number of lines in a statement before blank lines are added around it.
-Applicable only with option [`blankLinesBetweenStatementMode = BY_STATEMENT_LINES`](#by_statement_lines-default).
+Applies only with [`blankLinesBetweenStatementMode = BY_STATEMENT_LINES`](#by_statement_lines-default).
+Ignored by [`LIGHTWEIGHT`](#lightweight-default).
 
 ## Line Breaks Within Statements
 
 ### `preserveSingleLineStatements`
 
 Preserve statements that fit on a single line.
-Ignored when [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
 The implementation of procedures, functions, triggers and type body methods is never preserved.
+Ignored by [`NORMALISED_EXPANDED`](#normalised_expanded).
 
 #### `true` (default)
 
@@ -654,6 +672,7 @@ select col1, col2
 
 Preserve case expressions that fit on a single line.
 The case expression must not exceed the [`shortExpressionSize`](#shortexpressionsize) option.
+Ignored by [`NORMALISED_EXPANDED`](#normalised_expanded).
 
 The example uses [`shortExpressionSize = 100`](#shortexpressionsize) to demonstrate the effect of this option.
 
@@ -740,6 +759,7 @@ select col1,
 
 Place the concatenation operator `||` at the beginning of continuation lines.
 Applies only to expressions that exceed the [`shortExpressionSize`](#shortexpressionsize) option.
+[`LIGHTWEIGHT`](#lightweight-default) splits only concatenations that span multiple lines (`true`) or exceed [`maxLineSize`](#maxlinesize), with `false` it moves operators at the beginning of a line to the end of the previous line.
 
 The example uses [`shortExpressionSize = 10`](#shortexpressionsize) to demonstrate the effect of this option.
 
@@ -765,6 +785,7 @@ select col1 ||
 
 Default: `true`.<br/>
 Place logical operators (`AND`/`OR`) at the beginning of continuation lines.
+[`LIGHTWEIGHT`](#lightweight-default) does not move operators, it splits only conditions that span multiple lines (`true`) or exceed [`maxLineSize`](#maxlinesize).
 
 #### `true` (default)
 
@@ -829,6 +850,7 @@ select 'Hello '
 ### `labelOnSeparateLine`
 
 Place PL/SQL labels on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true` (default)
 
@@ -854,6 +876,7 @@ end;
 ### `loopKeywordOnSeparateLine`
 
 Place the LOOP keyword on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true`
 
@@ -879,6 +902,7 @@ end;
 ### `thenKeywordOnSeparateLine`
 
 Place the `THEN` keyword on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true`
 
@@ -904,6 +928,7 @@ end;
 ### `joinOnKeywordOnSeparateLine`
 
 Place the `ON` keyword of join clauses on a separate line.
+[`LIGHTWEIGHT`](#lightweight-default) applies only `true`, with `false` it keeps the line breaks of the input.
 
 #### `true`
 
@@ -1041,6 +1066,7 @@ end;
 
 Insert a space after commas at the start of a line (leading commas, see [`leadingComma`](#leadingcomma)).
 For these commas, this option takes precedence over [`spaceAfterComma`](#spaceaftercomma).
+Applies only with [`leadingComma = true`](#leadingcomma).
 The examples use [`leadingComma = true`](#true).
 
 #### `true` (default)
@@ -1140,9 +1166,12 @@ select round(42.42), json[42], json{'key': 'value'};
 ### `maxAlignmentPadding`
 
 Default: `30`, valid: `1` to `1000`.<br/>
-Maximum number of spaces an alignment adds before a token. Applies to all alignment options.
+Maximum number of spaces an alignment adds before a token. Applies to the column alignments `alignTypeDeclarations`,
+`alignColumnAliases`, `alignTableAliases`, `alignNamedArguments`, `alignAssignments`, `alignEqualityOperators`,
+`alignTrailingComments` and `alignValuesRows`.
 Per aligned column, only the tokens whose column is at most the smallest column plus `maxAlignmentPadding` are aligned.
 The tokens further right keep a single space.
+Ignored if all column alignments are disabled.
 
 The example uses [`alignColumnAliases = true`](#true-default-13).
 
@@ -1304,6 +1333,7 @@ select col3
 ### `alignLogicalOperatorsWithKeywords`
 
 Align logical operators (`AND`/`OR`) with SQL keyword columns.
+Ignored by [`dmlStyle = DEDICATED_KEYWORD_LINES`](#dedicated_keyword_lines). `NORMALISED_*` applies it only with [`leadingLogicalOperator = true`](#leadinglogicaloperator), [`LIGHTWEIGHT`](#lightweight-default) to the operators at the beginning of a line.
 
 #### `true` (default)
 

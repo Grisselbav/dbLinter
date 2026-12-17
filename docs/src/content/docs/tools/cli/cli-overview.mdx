@@ -70,6 +70,10 @@ import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Usage
 
+The output of `dblinter help` is shown below, without most of the formatter options.
+Use `dblinter help <command>` or `dblinter <command> --help` to show the help of a command only.
+See [help](/dbLinter/tools/cli/help/).
+
 ```
 Usage: dblinter [<options>] <command> [<args>]
 
@@ -83,6 +87,8 @@ Options:
   --connJdbcUrl=<jdbcUrl>      JDBC URL for read-only database access.
   --connUserName=<user>        JDBC user for read-only database access.
   --connPassword=<password>    JDBC password for read-only database access.
+  --dialect=<dialect>          SQL dialect for parsing (Auto, Generic, OracleDB, PostgreSQL).
+  --maxFileSize=<kb>           Larger files are skipped (default 2048, 0 = no limit).
   --allowInsecureTls=<boolean> Disable TLS certificate and hostname verification (true, false).
   --logLevel=<level>           Log level (off, error, warning, info, debug, trace).
   --logFile=<logFile>          Name of the log file.
@@ -91,8 +97,8 @@ Options:
   --pretty=<boolean>           Pretty print JSON output (true, false).
   --indent=<spaces>            Number of spaces for pretty printing.
   --options=<properties>       Load options from file.
-  --<formatterOption>=<value>  Formatter option used by format command. See
-                               https://grisselbav.github.io/dbLinter/tools/cli/format/#formatter-options
+  --<formatterOption>=<value>  Formatter option used by the format command, see Formatter options.
+  --help                       Show help message, for the command only if specified (also -h).
 
 Commands:
   ls                           Start language server.
@@ -106,6 +112,8 @@ Commands:
     <paths...>                 Files and directories to analyse.
   format [<args>]              Format SQL and PL/SQL code in current directory.
     --parallel=<n>             Number of files formatted in parallel.
+    --dryRun=<boolean>         Report the changes without writing files (true, false).
+    --<option>=<value>         Formatter option, see Formatter options.
     <paths...>                 Files and directories to format.
   fix [<args>]                 Apply quick fixes to SQL and PL/SQL code in current directory.
     --parallel=<n>             Number of files fixed in parallel.
@@ -114,8 +122,7 @@ Commands:
     --dryRun=<boolean>         Report the changes without writing files (true, false).
     <paths...>                 Files and directories to fix.
   test [<args>]                Run SQL-based tests.
-    --outputFormats=<formats>  Comma-separated list of output formats (vscode,
-                               junit).
+    --outputFormats=<formats>  Comma-separated list of output formats (vscode, junit).
     --outputName=<name>        Base name of the output files without file extension.
     --parallel=<n>             Number of SQL-based tests executed in parallel.
   gen-java [<args>]            Generate custom validator Java project using Maven.
@@ -142,8 +149,16 @@ Commands:
     --inputName=<name>         Name of the validator JAR file.
     --ownerName=<name>         Tenant name owning the validator.
     --parserVersion=<version>  Required IslandSQL parser version.
+  show-options                 Show the effective options grouped by source in properties
+                               file format (access token and password masked).
   version                      Show version information.
-  help                         Show help message.
+  help [<command>]             Show help message, for the command only if specified.
+
+Formatter options (used by the format command, also as DBLINTER_<OPTION_NAME>
+environment variable, e.g. DBLINTER_TAB_SIZE for tabSize):
+  --alignAssignments=<boolean> (default: true)
+      Align assignment operators (:=) vertically.
+  ...
 ```
 
 ## Options

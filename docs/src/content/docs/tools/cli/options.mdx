@@ -59,13 +59,15 @@ $env:DBLINTER_ACCESS_TOKEN="IGsLxJQLnfZPFAkbMCaJntBjIaKtmYSOjnYiRTIlfYJYRggZgG"
 
 When dbLinter starts, it reads these sources once, in the following order:
 
-1. **Command line.** Use `--<option>=<value>`.
+1. **Command line.** Use `--<option>=<value>`. Other arguments starting with `-` such as `--dryRun` or `--tabSize 2` are rejected.
 2. **Property file passed via `--options`.** This is the file referenced by the `options` command-line argument.
 3. **Default property file.** This is `dblinter.properties` in the [workspace](#workspace), if present.
 4. **Property file passed via `DBLINTER_OPTIONS`.** This is the file referenced by this environment variable.
 5. **Environment variable.** Use `DBLINTER_<OPTION>`.
 
 Each source is only used to fill in options that are still unset. So, if the same option is set in more than one place, the value from the earliest source in the list above is used, and the rest are ignored. Values are never merged.
+
+Use the [show-options](/dbLinter/tools/cli/show-options/) command to display the effective options and their sources.
 
 :::note
 `workspace` cannot be set in a property file. It is needed to locate the property files, so it must already be known before they are read. It can only be set via the command line or the `DBLINTER_WORKSPACE` environment variable. If neither is set, the current directory is used instead.
@@ -142,6 +144,24 @@ grant select any dictionary to dbl_read;
 - `connPassword`<br/>
     This is the password for the JDBC user for accessing the read-only database.
     This option takes precedence over the password configured in the Web GUI.
+
+## SQL Dialect
+
+- `dialect`<br/>
+    This is the SQL dialect for parsing SQL files in all commands. The following values are valid (case-insensitive):<br/>
+        - `Auto`: Uses the database of the JDBC URL for read-only access (`connJdbcUrl` or the JDBC URL configured in the Web GUI). Without a JDBC URL, the dialect is detected based on the content of each SQL file. This is the default.
+        - `Generic`: Uses a generic grammar variant for all SQL files.
+        - `OracleDB`: Uses the OracleDB grammar variant for all SQL files.
+        - `PostgreSQL`: Uses the PostgreSQL grammar variant for all SQL files.
+    <br/>
+    This option takes precedence over the JDBC URL. Use it when the detection guesses wrong, e.g. for PostgreSQL files without read-only database access.
+    The applicable SQL-based tests and rules depend on the database of the JDBC URL, not on this option.
+
+## Maximum File Size
+
+- `maxFileSize`<br/>
+    This is the maximum file size in kilobytes (1 KB = 1024 bytes). The commands `check`, `fix` and `format` skip larger files with a warning per file and report the number of skipped files after the summary. The default is `2048` (2 MB), `0` means no limit.<br/>
+    The effort for parsing grows with the size of a file. Large data scripts, e.g. with many `insert` statements, can take minutes to parse. Exclude such files or increase the limit if you want to process them.
 
 ## Logging
 

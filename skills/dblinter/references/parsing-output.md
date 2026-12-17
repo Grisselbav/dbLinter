@@ -193,6 +193,8 @@ These are typically end-formats consumed by other tools (CI annotations, Sonar, 
 
 ## Mapping issues back to source
 
+Issues with a quick fix are usually fixed faster with `dblinter fix` (see "Acting on issues" in `SKILL.md`); map the remaining issues back to the source as described here.
+
 To propose a fix, you need the source file and a line/column. Both SARIF and SonarQube formats give you a relative path (`uri` / `filePath`) — resolve it relative to the workspace where dbLinter ran. Typical workflow:
 
 1. Pick one file with issues.

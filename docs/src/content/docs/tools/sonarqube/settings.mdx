@@ -119,6 +119,22 @@ grant select any dictionary to dbl_read;
 
 ## 4) Language Server
 
+- **Dialect** `sonar.dblinter.ls.dialect`<br/>
+    SQL dialect for parsing SQL files. The following values are valid:<br/>
+        - `Auto`: Uses the database of the JDBC URL for read-only access if configured. Without a JDBC URL, the dialect is detected based on the content of each SQL file. This is the default.
+        - `Generic`: Uses a generic grammar variant for all SQL files.
+        - `OracleDB`: Uses the OracleDB grammar variant for all SQL files.
+        - `PostgreSQL`: Uses the PostgreSQL grammar variant for all SQL files.
+    <br/>
+    This setting takes precedence over the JDBC URL.
+    The applicable rules depend on the database of the JDBC URL, not on this setting.
+
+- **Max File Size** `sonar.dblinter.ls.max.file.size`<br/>
+    Maximum file size in kilobytes (1 KB = 1024 bytes).
+    Larger files are not analysed, a warning is logged per file.
+    The default is 2048 (2 MB), `0` means no limit.
+    The effort for parsing grows with the size of a file. Large data scripts, e.g. with many `insert` statements, can take minutes to parse.
+
 - **Parallel Files** `sonar.dblinter.ls.parallel.files`<br/>
     Number of files analysed in parallel when using the command line interface.
     The default is 1.

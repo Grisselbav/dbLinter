@@ -14,11 +14,16 @@ Once installed, describe what you want in plain language — the agent picks the
 | "Only check new code compared to main"                         | `dblinter check --outputFormats=sarif --newCodeOnly=true --referenceBranch=main $(git diff --name-only --diff-filter=ACMR --relative main)` |
 | "Run the SQL-based tests"                                      | `dblinter test --outputFormats=junit`                                   |
 | "Is dbLinter installed?"                                       | `dblinter version`                                                      |
-| "Fix the issues dbLinter found"                                 | parses the report, proposes fixes per file, then re-checks just the changed file(s) |
+| "Apply the quick fixes" / "auto-fix G-4220"                     | `dblinter fix --logFile=dblinter.fix.log [--ruleFilter='G-4220'] [<paths...>]` |
+| "Fix the issues dbLinter found"                                 | runs `dblinter fix`, re-checks the changed file(s), then proposes fixes for the remaining issues per file |
+| "Format my SQL with leading commas"                             | `dblinter format --logFile=dblinter.format.log --leadingComma=true`    |
 
 `--newCodeOnly` does not restrict the scanned files, so pass changed paths explicitly.
 `--relative` keeps paths correct when running from a subdirectory.
 Choose the intended reference: the local branch `main` and the remote-tracking ref `origin/main` can differ.
 
+`fix` and `format` overwrite files without backups. In a Git repository with uncommitted changes in scope, the agent asks first.
+
 For the full command reference behind these, see [`check`](/dbLinter/tools/cli/check/),
-[`test`](/dbLinter/tools/cli/test/), and [`version`](/dbLinter/tools/cli/version/).
+[`test`](/dbLinter/tools/cli/test/), [`fix`](/dbLinter/tools/cli/fix/), [`format`](/dbLinter/tools/cli/format/),
+and [`version`](/dbLinter/tools/cli/version/).
