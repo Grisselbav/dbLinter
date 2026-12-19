@@ -1,0 +1,78 @@
+name: Bug report
+description: Report something that does not work as expected or as documented.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please search the [existing issues](https://github.com/Grisselbav/dbLinter/issues?q=is%3Aissue) first and read the [contribution guidelines](https://github.com/Grisselbav/dbLinter/blob/main/CONTRIBUTING.md).
+
+        **Never include access tokens, passwords, connect strings or other secrets.** Reduce code examples to the minimum that reproduces the problem.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: See the [architecture overview](https://grisselbav.github.io/dbLinter/reference/architecture/). Select all that apply.
+      multiple: true
+      options:
+        - Documentation
+        - Rules
+        - Web GUI
+        - Static Rule Site
+        - CLI
+        - VS Code Extension
+        - SonarQube Plugin
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Describe the problem. Include the full error message or the reported issue.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Describe the expected behaviour. Link the documentation or the rule if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: List the steps to reproduce the problem. Add a minimal code example if relevant.
+      placeholder: |
+        1. Create a file `example.sql` with the following content:
+           ```sql
+           ...
+           ```
+        2. Run `dblinter check`
+        3. See ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Client version
+      description: Version of the dbLinter client (CLI, VS Code Extension and SonarQube Plugin share the same version), e.g. the output of `dblinter version`.
+      placeholder: e.g. 1.14.0
+  - type: input
+    id: rule
+    attributes:
+      label: Rule Name
+      description: The rule name, if the problem is related to a rule.
+      placeholder: e.g. G-2180
+  - type: textarea
+    id: parameters
+    attributes:
+      label: Non-default rule parameters
+      description: Parameters of the rule with a non-default value, if any. They may be needed to reproduce the problem.
+      placeholder: e.g. LocalVariablePattern = ^l_[a-z0-9_]+$
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, IDE, database version or other details, if relevant.
+      placeholder: e.g. Windows 11 with WSL, VS Code 1.107, Oracle AI Database 26ai

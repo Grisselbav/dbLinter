@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose a new feature or an improvement.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your proposal. Please search the [existing issues](https://github.com/Grisselbav/dbLinter/issues?q=is%3Aissue) first and read the [contribution guidelines](https://github.com/Grisselbav/dbLinter/blob/main/CONTRIBUTING.md).
+
+        Please agree on the expected outcome and scope in this issue before you start implementing.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: See the [architecture overview](https://grisselbav.github.io/dbLinter/reference/architecture/). Select all that apply.
+      multiple: true
+      options:
+        - Documentation
+        - Rules
+        - Web GUI
+        - Static Rule Site
+        - CLI
+        - VS Code Extension
+        - SonarQube Plugin
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What do you want to achieve? What is missing or cumbersome today?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe the result you expect once the feature is available.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Optional. Describe how you would solve it, if you have a solution in mind.

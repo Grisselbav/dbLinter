@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://grisselbav.github.io/dbLinter/
+    about: Check the documentation, including the FAQ, before opening an issue.
+  - name: Rules
+    url: https://dblinter-rules.united-codes.com/
+    about: Look up the description and parameters of a rule on the Static Rule Site.

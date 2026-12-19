@@ -1,0 +1,66 @@
+name: Label Issues by Area
+
+# Adds labels to a new issue based on the "Affected area" dropdown
+# of the issue forms in .github/ISSUE_TEMPLATE/.
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add area labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Dropdown option in the issue form -> label in this repository
+            const areaToLabel = {
+              'Documentation': 'documentation',
+              'Rules': 'Rules',
+              'Web GUI': 'Web GUI',
+              'Static Rule Site': 'Static Rule Site',
+              'CLI': 'CLI',
+              'VS Code Extension': 'VS Code Extension',
+              'SonarQube Plugin': 'SonarQube Plugin',
+            };
+
+            // Issue forms render each field as "### <label>\n\n<value>".
+            // A multi-select dropdown renders the selected options comma-separated.
+            const body = context.payload.issue.body ?? '';
+            const match = body.match(/^### Affected area\s*\n+([^\n]*)/m);
+            if (!match) {
+              core.info('No "Affected area" section found, e.g. a blank issue. Nothing to do.');
+              return;
+            }
+
+            const areas = match[1].split(',').map(area => area.trim()).filter(Boolean);
+            const wanted = [...new Set(areas.map(area => areaToLabel[area]).filter(Boolean))];
+
+            // Add only existing labels. The API would silently create missing ones.
+            const labels = [];
+            for (const name of wanted) {
+              try {
+                await github.rest.issues.getLabel({ ...context.repo, name });
+                labels.push(name);
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                core.warning(`Label "${name}" does not exist, skipped.`);
+              }
+            }
+
+            if (labels.length === 0) {
+              core.info('No matching labels. Nothing to do.');
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: context.issue.number,
+              labels,
+            });
+            core.info(`Added labels: ${labels.join(', ')}`);
