@@ -30,7 +30,7 @@ If the user only asks for one of these (e.g. "just give me the command"), do tha
 
 ## Authentication and environment
 
-dbLinter requires authentication against a tenant. The user has set these as environment variables and you should rely on them — **do not pass `--tenantName`, `--userName`, `--accessToken`, `--configName`, or `--repoUrl` on the command line unless the user explicitly provides a different value**:
+dbLinter requires authentication against a tenant. The user has set these as environment variables and you should rely on them — **do not pass `--tenantName`, `--userName`, `--configName`, or `--repoUrl` on the command line unless the user explicitly provides a different value, and never pass `--accessToken`** (see "Secrets" below):
 
 - `DBLINTER_REPO_URL` — optional; only set when targeting a non-production / dev API. Omit when working against production.
 - `DBLINTER_TENANT_NAME` — tenant for authentication.
@@ -39,6 +39,15 @@ dbLinter requires authentication against a tenant. The user has set these as env
 - `DBLINTER_CONFIG_NAME` — name of the configuration (defines included files, enabled rules, JDBC connection, etc.).
 
 You generally never need to read or echo these values. If a `dblinter` run fails with an authentication error, mention which variable is likely missing or wrong rather than asking the user to paste secrets.
+
+### Secrets: access token and database password
+
+Two options are secrets: the access token (`DBLINTER_ACCESS_TOKEN`) and the password of the JDBC user (`DBLINTER_CONN_PASSWORD`). The user provides them outside of your tool calls, so their values never appear in a command, a file you write, or a message:
+
+- **Never pass `--accessToken` or `--connPassword` on the command line**, not even when the user offers a value. Tell the user to set the environment variable themselves instead.
+- **Never write them into a properties file inside the Git repository**, including `dblinter.properties` in the workspace. Such files are easily committed. A properties file outside the repository, named by `DBLINTER_OPTIONS` or `--options=<file>`, is fine if the user maintains it themselves.
+- **Never read, print, or ask for their values.** Don't `echo` them, don't print the environment, and don't ask the user to paste them into the chat.
+- **To diagnose** a missing or wrong secret, run `dblinter show-options`. It needs no access token, lists the effective options grouped by source, and masks the values of `accessToken` and `connPassword` as `***`, so it shows whether a secret is set and where it comes from without exposing it. Then tell the user which variable to set or correct.
 
 ## Commands
 
@@ -125,7 +134,7 @@ Combining `--newCodeOnly` with `<paths...>` doesn't lose correctness: it still o
 
 ### `dblinter test` — SQL-based tests
 
-Runs SQL-based tests against the live database. **Requires a working JDBC connection** — either configured in the Web GUI for the chosen `configName`, or passed via `--connJdbcUrl`, `--connUserName`, `--connPassword`.
+Runs SQL-based tests against the live database. **Requires a working JDBC connection** — either configured in the Web GUI for the chosen `configName`, or given by `--connJdbcUrl` and `--connUserName` together with the password in `DBLINTER_CONN_PASSWORD`, which the user sets themselves (see "Secrets" above).
 
 Output formats (default = all):
 
@@ -228,7 +237,7 @@ For every option, the first source that sets it wins:
 So properties files override environment variables, and command-line flags override both. This matters when a run behaves differently from what the environment variables suggest. Check for a `dblinter.properties` in the workspace before blaming the env vars.
 - `--logLevel=<level>` — `off|error|warning|info|debug|trace`; default `info`.
 - `--logFile=<file>` — log file path relative to the working directory (its directory must exist); no log file is written by default.
-- `--connJdbcUrl`, `--connUserName`, `--connPassword` — JDBC connection for read-only database access; mandatory for `test` unless already configured in the Web GUI for the chosen `configName`, optional for `check` (used opportunistically for better results when available).
+- `--connJdbcUrl`, `--connUserName` — JDBC connection for read-only database access; mandatory for `test` unless already configured in the Web GUI for the chosen `configName`, optional for `check` (used opportunistically for better results when available). The password comes only from `DBLINTER_CONN_PASSWORD` or a properties file outside the Git repository, never from the command line (see "Secrets" above).
 - `--dialect=<dialect>` — `Auto|Generic|OracleDB|PostgreSQL`; default `Auto` (the database of the JDBC URL, otherwise detected per file). Pass `OracleDB` or `PostgreSQL` when the detection guesses wrong, e.g. PostgreSQL files without a database connection.
 - `--maxFileSize=<kb>` — files larger than this number of kilobytes (1 KB = 1024 bytes) are skipped by `check`, `fix` and `format` with a warning `Skipped <file>: … (option maxFileSize).`; default `2048`, `0` = no limit. Large data scripts can take minutes to parse.
 
@@ -375,9 +384,9 @@ When the user asks you to **fix** the issues dbLinter found:
 
 ## Pitfalls
 
-- **Don't echo secrets.** `DBLINTER_ACCESS_TOKEN` is a credential. Don't `echo $DBLINTER_ACCESS_TOKEN`, don't print the env, don't include it in any command you suggest the user paste.
+- **Don't expose secrets.** `DBLINTER_ACCESS_TOKEN` and `DBLINTER_CONN_PASSWORD` are credentials. Don't echo them, don't print the env, and don't put their values into any command, file, or message — neither in one you run nor in one you suggest the user paste. Use `dblinter show-options` to check them (see "Secrets" above).
 - **Don't override env-supplied auth on the CLI** unless the user asked. Mixing `--tenantName=...` with the env var can mask bugs.
-- **`test` needs DB access.** If `dblinter test` errors out about a connection, check that the configured JDBC URL/user/password are correct, or pass them explicitly via `--connJdbcUrl`, `--connUserName`, `--connPassword`.
+- **`test` needs DB access.** If `dblinter test` errors out about a connection, run `dblinter show-options` to see whether a JDBC URL, user, and password are set locally and where they come from (it does not show the connection configured in the Web GUI), then ask the user to correct the configuration in the Web GUI or the `DBLINTER_CONN_*` environment variables. Never pass the password on the command line.
 - **`<paths...>` only narrows, never widens, `check`'s scope.** A file outside the workspace's configured include/exclude patterns won't be analysed just because you named it — it will silently produce no results for that path. If a file you expect issues for shows nothing, check the configuration before assuming it's clean.
 - **Don't guess at `--newCodeOnly`'s reference branch, and don't silently swap `main` for `origin/main` (or vice versa)** — they're different refs and can point to different commits (unpushed local work, or a local branch that's behind). Pass exactly what the user asked for; if it can't be resolved, resolve it properly (e.g. `git fetch origin main` only when the user actually meant the remote ref) or ask which branch to diff against — don't silently drop `--newCodeOnly` and run an unfiltered check instead, that answers a different question than the one asked.
 - **Always pass `--relative` to the `git diff --name-only` used for `<paths...>`.** Without it, paths are repo-root-relative, but dblinter resolves `<paths...>` relative to the current working directory — running the documented command from any subdirectory of the repo then silently finds no files to check (the paths just don't exist there). If a `--newCodeOnly` run reports zero issues unexpectedly, check whether it was run from a subdirectory without `--relative`.
