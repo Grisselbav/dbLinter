@@ -21,6 +21,7 @@ jobs:
             // Dropdown option in the issue form -> label in this repository
             const areaToLabel = {
               'Documentation': 'documentation',
+              'Agent Skill': 'Agent Skill',
               'Rules': 'Rules',
               'Web GUI': 'Web GUI',
               'Static Rule Site': 'Static Rule Site',

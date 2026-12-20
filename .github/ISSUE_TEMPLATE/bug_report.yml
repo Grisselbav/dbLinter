@@ -16,6 +16,7 @@ body:
       multiple: true
       options:
         - Documentation
+        - Agent Skill
         - Rules
         - Web GUI
         - Static Rule Site
