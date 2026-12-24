@@ -210,8 +210,10 @@ can be formatted differently due to the optional nature of line breaks in variou
 
 - The following options are irrelevant with this strategy:
     - [`parameterDeclarationStyle`](#parameterdeclarationstyle)
+    - [`callStyle`](#callstyle)
     - [`inListStyle`](#inliststyle)
     - [`subqueryStyle`](#subquerystyle)
+    - [`hangingClosingParenthesisOnSeparateLine`](#hangingclosingparenthesisonseparateline)
     - [`blankLinesBetweenStatementMode`](#blanklinesbetweenstatementmode)
     - [`minStatementLines`](#minstatementlines)
 
@@ -261,7 +263,7 @@ from
 ```
 
 Every clause starts with its keywords on a dedicated line, the content follows on the next line, one level deeper.
-This also applies to joins, `on`/`using` with [`joinOnKeywordOnSeparateLine = true`](#true-3), `offset`, `fetch` and
+This also applies to joins, `on`/`using` with [`joinOnKeywordOnSeparateLine = true`](#true-4), `offset`, `fetch` and
 `for update`:
 
 ```sql
@@ -405,6 +407,47 @@ procedure p(in_param1 in integer,
             in_param2 in varchar)
 ```
 
+### `callStyle`
+
+Parentheses style for calls that are split.
+
+It applies to procedure and function calls, special functions (e.g. `json_object`, `json_table` and its `columns`),
+PL/SQL qualified expressions, cursor parameters of `open` and pragmas. `graph_table` has its own layout.
+The style does not decide whether a call is split. A call is split if it exceeds [`maxLineSize`](#maxlinesize),
+`NORMALISED_EXPANDED` also splits calls with named arguments.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded).
+This option is ignored by `LIGHTWEIGHT`, which keeps the first argument on the line of the opening parenthesis
+or on the next line as in the input.
+
+#### `BLOCK` (default)
+
+```sql
+new_salary(
+   in_employee_id => 100,
+   out_salary     => l_salary
+);
+```
+
+#### `BLOCK_NEXT_LINE`
+
+```sql
+new_salary
+(
+   in_employee_id => 100,
+   out_salary     => l_salary
+);
+```
+
+#### `HANGING`
+
+```sql
+new_salary(in_employee_id => 100,
+           out_salary     => l_salary);
+```
+
+A call uses `BLOCK` if a line of the hanging layout would exceed [`maxLineSize`](#maxlinesize).
+
 ### `inListStyle`
 
 Parentheses style for IN-lists.
@@ -481,6 +524,32 @@ not exists (select 42
               from t)
 ```
 
+### `hangingClosingParenthesisOnSeparateLine`
+
+Place the closing parenthesis of a split `HANGING` layout on a separate line.
+Applies to [`parameterDeclarationStyle`](#parameterdeclarationstyle), [`callStyle`](#callstyle), [`inListStyle`](#inliststyle) and [`subqueryStyle`](#subquerystyle),
+including the closing brace of the selection sets that follow [`subqueryStyle`](#subquerystyle).
+The column of the closing parenthesis is defined by [`alignHangingParentheses`](#alignhangingparentheses).
+This option is ignored by `LIGHTWEIGHT`, which keeps the line break before the closing parenthesis as in the input.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded), [`callStyle = HANGING`](#callstyle) and
+[`alignHangingParentheses = true`](#alignhangingparentheses).
+
+#### `true`
+
+```sql
+new_salary(in_employee_id => 100,
+           out_salary     => l_salary
+          );
+```
+
+#### `false` (default)
+
+```sql
+new_salary(in_employee_id => 100,
+           out_salary     => l_salary);
+```
+
 ## Case and Size
 
 ### `keywordCase`
@@ -537,7 +606,7 @@ In other words, it can make sense to set `shortExpressionSize` to an extreme val
 Default: `3`, valid: `2` to `8`.<br/>
 Number of spaces per indentation level (tab).
 A statement and certain keywords within a statement increase or decrease the indentation level.
-Depending on other options such as [`dmlStyle`](#dmlstyle), [`parameterDeclarationStyle`](#parameterdeclarationstyle), [`inListStyle`](#inliststyle), and [`subqueryStyle`](#subquerystyle),
+Depending on other options such as [`dmlStyle`](#dmlstyle), [`parameterDeclarationStyle`](#parameterdeclarationstyle), [`callStyle`](#callstyle), [`inListStyle`](#inliststyle), and [`subqueryStyle`](#subquerystyle),
 the indentation may not be a multiple of the tab size.
 
 The semantics are the same as for [LSP FormattingOptions tabSize](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#formattingOptions).
@@ -815,7 +884,7 @@ This is the only option that changes the order of tokens.
 Commas cross the comments on their line and comment lines between two elements, concatenation operators only the
 comments on their line. Hints and regions excluded from formatting are never crossed.
 
-The examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`leadingComma = true`](#true) for this input:
+The examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`leadingComma = true`](#true-1) for this input:
 
 ```sql
 select 'Hello ' || -- greeting
@@ -950,7 +1019,7 @@ select e.ename, d.dname
 ### `joinOnKeywordIndented`
 
 Indent the `ON`/`USING` keyword of join clauses that starts a line with [`dmlStyle = DEDICATED_KEYWORD_LINES`](#dedicated_keyword_lines)
-(e.g. with [`joinOnKeywordOnSeparateLine = true`](#true-3)).
+(e.g. with [`joinOnKeywordOnSeparateLine = true`](#true-4)).
 The keyword is placed one level deeper than the join keyword, followed by the condition or the column list on the
 same line.
 Continuation lines of the condition are aligned to `ON`.
@@ -1067,7 +1136,7 @@ end;
 Insert a space after commas at the start of a line (leading commas, see [`leadingComma`](#leadingcomma)).
 For these commas, this option takes precedence over [`spaceAfterComma`](#spaceaftercomma).
 Applies only with [`leadingComma = true`](#leadingcomma).
-The examples use [`leadingComma = true`](#true).
+The examples use [`leadingComma = true`](#true-1).
 
 #### `true` (default)
 
@@ -1429,4 +1498,32 @@ insert into emp (empno, ename, job, comm)
 values (7499, 'ALLEN', 'SALESMAN', 300),
        (7521, 'WARD', 'SALESMAN', 0),
        (7839, 'KING', 'PRESIDENT', null);
+```
+
+### `alignHangingParentheses`
+
+Align the closing parenthesis of a hanging layout with the opening parenthesis.
+Applies to closing parentheses at the start of a line of calls, parameter declarations, IN-lists and subqueries.
+`NORMALISED_*` applies it only with [`hangingClosingParenthesisOnSeparateLine = true`](#hangingclosingparenthesisonseparateline),
+`LIGHTWEIGHT` to the closing parentheses at the start of a line in the input.
+
+These examples use [`formattingStrategy = NORMALISED_EXPANDED`](#normalised_expanded), [`callStyle = HANGING`](#callstyle),
+[`hangingClosingParenthesisOnSeparateLine = true`](#hangingclosingparenthesisonseparateline), [`leadingComma = true`](#leadingcomma) and [`spaceInsideParentheses = true`](#spaceinsideparentheses).
+
+#### `true`
+
+```sql
+l_salary := new_salary( in_employee_id => 100
+                      , in_increase    => 10
+                      );
+```
+
+#### `false` (default)
+
+The closing parenthesis has the same column as in the `BLOCK` layout.
+
+```sql
+l_salary := new_salary( in_employee_id => 100
+                      , in_increase    => 10
+            );
 ```

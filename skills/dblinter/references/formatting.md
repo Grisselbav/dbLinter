@@ -30,10 +30,12 @@ This reference lists every formatter option of `dblinter format`, its valid valu
 | `formattingStrategy` | **`LIGHTWEIGHT`**, `NORMALISED_COMPACT`, `NORMALISED_EXPANDED` | "keep my line breaks" / "minimal changes" → `LIGHTWEIGHT`; "fully reformat", "normalise", "compact" → `NORMALISED_COMPACT`; "expanded", "one element per line", "vertical" → `NORMALISED_EXPANDED` |
 | `dmlStyle` | `DEDICATED_KEYWORD_LINES`, **`RIGHT_ALIGNED_KEYWORDS`**, `LEFT_ALIGNED_KEYWORDS_ALIGN_CONTINUATIONS`, `LEFT_ALIGNED_KEYWORDS_INDENT_CONTINUATIONS`, `PADDED_KEYWORDS` | "keywords on their own line" → `DEDICATED_KEYWORD_LINES`; "river style", "right-aligned keywords" → `RIGHT_ALIGNED_KEYWORDS`; "left-aligned keywords" → ask which `LEFT_ALIGNED_*` variant (aligned vs indented continuations); "padded keywords" → `PADDED_KEYWORDS` |
 | `parameterDeclarationStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | "opening parenthesis on its own line" → `BLOCK_NEXT_LINE`; "hanging parameters", "parameters aligned after the name" → `HANGING` |
+| `callStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for calls; "first argument next to the function name" → `HANGING` |
 | `inListStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for `IN (...)` lists |
 | `subqueryStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for subqueries |
+| `hangingClosingParenthesisOnSeparateLine` | **`false`** | "closing parenthesis on its own line" with a hanging style → `true` (`BLOCK` styles always do this) |
 
-If the user asks for one parenthesis style without saying where ("hanging parentheses"), ask whether it applies to parameter declarations, IN-lists, subqueries, or all three.
+If the user asks for one parenthesis style without saying where ("hanging parentheses"), ask whether it applies to parameter declarations, calls, IN-lists, subqueries, or all of them.
 
 ## Case and size
 
@@ -97,6 +99,7 @@ If the user asks for one parenthesis style without saying where ("hanging parent
 | `alignEqualityOperators` | **`false`** | "align `=` in WHERE clauses" → `true` |
 | `alignLogicalOperatorsWithKeywords` | **`true`** | "indent AND/OR under the condition instead" → `false` |
 | `alignCommentAsterisks` | **`true`** | "leave block comments alone" → `false` |
+| `alignHangingParentheses` | **`false`** | "closing parenthesis below the opening parenthesis" → `true` (in `NORMALISED_*` only with `hangingClosingParenthesisOnSeparateLine=true` and a `HANGING` style) |
 | `alignTrailingComments` | **`false`** | "align end-of-line comments" → `true` |
 
 "No alignment at all" / "don't align anything" → set every alignment option that defaults to `true` to `false`; confirm the resulting list with the user if it's not obvious that's what they meant.
@@ -105,7 +108,7 @@ If the user asks for one parenthesis style without saying where ("hanging parent
 
 With `formattingStrategy=LIGHTWEIGHT` (the default), existing whitespace is kept and only some options are applied:
 
-- **No effect:** `parameterDeclarationStyle`, `inListStyle`, `blankLinesBetweenStatementMode`, `minStatementLines`.
+- **No effect:** `parameterDeclarationStyle`, `callStyle`, `inListStyle`, `subqueryStyle`, `hangingClosingParenthesisOnSeparateLine`, `blankLinesBetweenStatementMode`, `minStatementLines`.
 - **Only enforced when `true`** (setting them to `false` doesn't undo existing line breaks): `leadingConcatenationOperator`, `leadingLogicalOperator`, `labelOnSeparateLine`, `loopKeywordOnSeparateLine`, `thenKeywordOnSeparateLine`, `joinOnKeywordOnSeparateLine`, `alignTrailingComments`.
 
 With `NORMALISED_COMPACT` or `NORMALISED_EXPANDED`, original whitespace between tokens is ignored, so `removeDuplicateBlankLines` has no effect. `NORMALISED_EXPANDED` also ignores `preserveSingleLineStatements`.
