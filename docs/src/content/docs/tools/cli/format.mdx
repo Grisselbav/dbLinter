@@ -453,6 +453,8 @@ A call uses `BLOCK` if a line of the hanging layout would exceed [`maxLineSize`]
 
 Parentheses style for IN-lists.
 
+The options for IN-lists also apply to the lists of group comparisons such as `= any (…)`, `> some (…)` and `<> all (…)`.
+
 These examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 42`](#maxlinesize). 
 An IN-list is split only if its line exceeds [`maxLineSize`](#maxlinesize); the lines are filled with as many elements as fit,
 with [`inListElementsOnSeparateLine = true`](#inlistelementsonseparateline) each element is on a separate line.
@@ -460,6 +462,7 @@ The position of the commas follows [`leadingComma`](#leadingcomma).
 `NORMALISED_EXPANDED` places one element per line, up to [`maxInListElementsOnSeparateLines`](#maxinlistelementsonseparatelines) elements.
 This option is ignored by `LIGHTWEIGHT`: an IN-list on one line that exceeds [`maxLineSize`](#maxlinesize) is filled in the `HANGING`
 style, an IN-list spanning multiple lines is kept. This can be changed with [`inListElementsOnSeparateLine`](#inlistelementsonseparateline).
+An IN-list containing a call uses the `BLOCK` style in `LIGHTWEIGHT`, with each element on a separate line.
 
 #### `BLOCK` (default)
 
@@ -808,6 +811,7 @@ select ename,
 
 Place each element of a split IN-list on a separate line.
 With `false`, the lines are filled with as many elements as fit.
+An IN-list containing a call is not filled: each element is on a separate line, a call is split only if it does not fit on its line.
 Ignored by `NORMALISED_EXPANDED`, which always does this.
 
 This option does not change whether an IN-list is split. An IN-list is split:
@@ -816,7 +820,7 @@ This option does not change whether an IN-list is split. An IN-list is split:
 - `NORMALISED_COMPACT`: if its line exceeds [`maxLineSize`](#maxlinesize).
 - `NORMALISED_EXPANDED`: if it exceeds [`shortExpressionSize`](#shortexpressionsize) or its line exceeds [`maxLineSize`](#maxlinesize).
 
-`LIGHTWEIGHT` keeps the line breaks of an IN-list spanning multiple lines in the input with `false`.
+`LIGHTWEIGHT` keeps the line breaks of an IN-list spanning multiple lines in the input with `false`, unless it contains a call and one of its lines exceeds [`maxLineSize`](#maxlinesize).
 With `true`, it keeps only the line breaks after the opening and before the closing parenthesis.
 
 These examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 60`](#maxlinesize).
