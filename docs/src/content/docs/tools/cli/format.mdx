@@ -246,6 +246,7 @@ This strategy generally produces more lines than the `NORMALISED_COMPACT` strate
 - The following options are irrelevant with this style:
     - [`removeDuplicateBlankLines`](#removeduplicateblanklines)
     - [`preserveSingleLineStatements`](#preservesinglelinestatements)
+    - [`inListElementsOnSeparateLine`](#inlistelementsonseparateline)
 
 ### `dmlStyle`
 
@@ -263,7 +264,7 @@ from
 ```
 
 Every clause starts with its keywords on a dedicated line, the content follows on the next line, one level deeper.
-This also applies to joins, `on`/`using` with [`joinOnKeywordOnSeparateLine = true`](#true-4), `offset`, `fetch` and
+This also applies to joins, `on`/`using` with [`joinOnKeywordOnSeparateLine = true`](#true-5), `offset`, `fetch` and
 `for update`:
 
 ```sql
@@ -453,11 +454,12 @@ A call uses `BLOCK` if a line of the hanging layout would exceed [`maxLineSize`]
 Parentheses style for IN-lists.
 
 These examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 42`](#maxlinesize). 
-An IN-list is split only if its line exceeds [`maxLineSize`](#maxlinesize); the lines are filled with as many elements as fit.
+An IN-list is split only if its line exceeds [`maxLineSize`](#maxlinesize); the lines are filled with as many elements as fit,
+with [`inListElementsOnSeparateLine = true`](#inlistelementsonseparateline) each element is on a separate line.
 The position of the commas follows [`leadingComma`](#leadingcomma).
-`NORMALISED_EXPANDED` places one element per line.
+`NORMALISED_EXPANDED` places one element per line, up to [`maxInListElementsOnSeparateLines`](#maxinlistelementsonseparatelines) elements.
 This option is ignored by `LIGHTWEIGHT`: an IN-list on one line that exceeds [`maxLineSize`](#maxlinesize) is filled in the `HANGING`
-style, an IN-list spanning multiple lines is kept.
+style, an IN-list spanning multiple lines is kept. This can be changed with [`inListElementsOnSeparateLine`](#inlistelementsonseparateline).
 
 #### `BLOCK` (default)
 
@@ -802,6 +804,60 @@ select ename,
   from emp;
 ```
 
+### `inListElementsOnSeparateLine`
+
+Place each element of a split IN-list on a separate line.
+With `false`, the lines are filled with as many elements as fit.
+Ignored by `NORMALISED_EXPANDED`, which always does this.
+
+This option does not change whether an IN-list is split. An IN-list is split:
+
+- `LIGHTWEIGHT`: if its line exceeds [`maxLineSize`](#maxlinesize), or if it spans multiple lines in the input and exceeds [`shortExpressionSize`](#shortexpressionsize).
+- `NORMALISED_COMPACT`: if its line exceeds [`maxLineSize`](#maxlinesize).
+- `NORMALISED_EXPANDED`: if it exceeds [`shortExpressionSize`](#shortexpressionsize) or its line exceeds [`maxLineSize`](#maxlinesize).
+
+`LIGHTWEIGHT` keeps the line breaks of an IN-list spanning multiple lines in the input with `false`.
+With `true`, it keeps only the line breaks after the opening and before the closing parenthesis.
+
+These examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`maxLineSize = 60`](#maxlinesize).
+
+#### `true`
+
+```sql
+select *
+  from t
+ where a in (
+          11111111111,
+          22222222222,
+          33333333333,
+          44444444444,
+          55555555555,
+          66666666666
+       );
+```
+
+#### `false` (default)
+
+```sql
+select *
+  from t
+ where a in (
+          11111111111, 22222222222, 33333333333,
+          44444444444, 55555555555, 66666666666
+       );
+```
+
+### `maxInListElementsOnSeparateLines`
+
+Default: `65535`, valid: `1` to `65535`.<br/>
+Maximum number of elements of a split IN-list placed on separate lines.
+The lines of longer IN-lists are filled with as many elements as fit.
+Applies to `NORMALISED_EXPANDED`, and to the other strategies with [`inListElementsOnSeparateLine = true`](#inlistelementsonseparateline).
+
+A tuple such as `(1, 2)` counts as one element. With `1`, the lines of every split IN-list are filled.
+`LIGHTWEIGHT` also refills longer IN-lists spanning multiple lines in the input, a manual grouping of the elements is lost.
+The lines of IN-lists with comments are never filled.
+
 ### `leadingComma`
 
 Place commas at the beginning of continuation lines.
@@ -884,7 +940,7 @@ This is the only option that changes the order of tokens.
 Commas cross the comments on their line and comment lines between two elements, concatenation operators only the
 comments on their line. Hints and regions excluded from formatting are never crossed.
 
-The examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`leadingComma = true`](#true-1) for this input:
+The examples use [`formattingStrategy = NORMALISED_COMPACT`](#normalised_compact) and [`leadingComma = true`](#true-2) for this input:
 
 ```sql
 select 'Hello ' || -- greeting
@@ -1019,7 +1075,7 @@ select e.ename, d.dname
 ### `joinOnKeywordIndented`
 
 Indent the `ON`/`USING` keyword of join clauses that starts a line with [`dmlStyle = DEDICATED_KEYWORD_LINES`](#dedicated_keyword_lines)
-(e.g. with [`joinOnKeywordOnSeparateLine = true`](#true-4)).
+(e.g. with [`joinOnKeywordOnSeparateLine = true`](#true-5)).
 The keyword is placed one level deeper than the join keyword, followed by the condition or the column list on the
 same line.
 Continuation lines of the condition are aligned to `ON`.
@@ -1136,7 +1192,7 @@ end;
 Insert a space after commas at the start of a line (leading commas, see [`leadingComma`](#leadingcomma)).
 For these commas, this option takes precedence over [`spaceAfterComma`](#spaceaftercomma).
 Applies only with [`leadingComma = true`](#leadingcomma).
-The examples use [`leadingComma = true`](#true-1).
+The examples use [`leadingComma = true`](#true-2).
 
 #### `true` (default)
 
