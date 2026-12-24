@@ -31,7 +31,7 @@ This reference lists every formatter option of `dblinter format`, its valid valu
 | `dmlStyle` | `DEDICATED_KEYWORD_LINES`, **`RIGHT_ALIGNED_KEYWORDS`**, `LEFT_ALIGNED_KEYWORDS_ALIGN_CONTINUATIONS`, `LEFT_ALIGNED_KEYWORDS_INDENT_CONTINUATIONS`, `PADDED_KEYWORDS` | "keywords on their own line" → `DEDICATED_KEYWORD_LINES`; "river style", "right-aligned keywords" → `RIGHT_ALIGNED_KEYWORDS`; "left-aligned keywords" → ask which `LEFT_ALIGNED_*` variant (aligned vs indented continuations); "padded keywords" → `PADDED_KEYWORDS` |
 | `parameterDeclarationStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | "opening parenthesis on its own line" → `BLOCK_NEXT_LINE`; "hanging parameters", "parameters aligned after the name" → `HANGING` |
 | `callStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for calls; "first argument next to the function name" → `HANGING` |
-| `inListStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for `IN (...)` lists |
+| `inListStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for `IN (...)` lists, also `ANY`, `SOME` and `ALL` lists |
 | `subqueryStyle` | **`BLOCK`**, `BLOCK_NEXT_LINE`, `HANGING` | same phrasing as above, for subqueries |
 | `hangingClosingParenthesisOnSeparateLine` | **`false`** | "closing parenthesis on its own line" with a hanging style → `true` (`BLOCK` styles always do this) |
 
@@ -68,6 +68,8 @@ If the user asks for one parenthesis style without saying where ("hanging parent
 |---|---|---|
 | `preserveSingleLineStatements` | **`true`** | "always break statements over multiple lines" → `false` |
 | `preserveSingleLineCaseExpressions` | **`true`** | "always expand CASE expressions" → `false` |
+| `inListElementsOnSeparateLine` | **`false`** | "one IN-list element per line" → `true` (`NORMALISED_EXPANDED` always does this, the other strategies for too long lists containing a call) |
+| `maxInListElementsOnSeparateLines` | **`65535`** (1–65535) | "put long IN-lists on fewer lines", "fill IN-lists with more than N elements" → `N`; "always fill IN-lists" with `NORMALISED_EXPANDED` → `1` |
 | `leadingComma` | **`false`** | "leading commas", "commas first" → `true` |
 | `leadingConcatenationOperator` | **`true`** | "`\|\|` at the end of the line", "trailing concatenation" → `false` |
 | `leadingLogicalOperator` | **`true`** | "AND/OR at the end of the line", "trailing logical operators" → `false` |
@@ -111,6 +113,6 @@ With `formattingStrategy=LIGHTWEIGHT` (the default), existing whitespace is kept
 - **No effect:** `parameterDeclarationStyle`, `callStyle`, `inListStyle`, `subqueryStyle`, `hangingClosingParenthesisOnSeparateLine`, `blankLinesBetweenStatementMode`, `minStatementLines`.
 - **Only enforced when `true`** (setting them to `false` doesn't undo existing line breaks): `leadingConcatenationOperator`, `leadingLogicalOperator`, `labelOnSeparateLine`, `loopKeywordOnSeparateLine`, `thenKeywordOnSeparateLine`, `joinOnKeywordOnSeparateLine`, `alignTrailingComments`.
 
-With `NORMALISED_COMPACT` or `NORMALISED_EXPANDED`, original whitespace between tokens is ignored, so `removeDuplicateBlankLines` has no effect. `NORMALISED_EXPANDED` also ignores `preserveSingleLineStatements`.
+With `NORMALISED_COMPACT` or `NORMALISED_EXPANDED`, original whitespace between tokens is ignored, so `removeDuplicateBlankLines` has no effect. `NORMALISED_EXPANDED` also ignores `preserveSingleLineStatements` and `inListElementsOnSeparateLine`. The other strategies ignore `maxInListElementsOnSeparateLines` unless `inListElementsOnSeparateLine=true`.
 
 Code between `@formatter:off` / `noformat start` and `@formatter:on` / `noformat end` comments (case-insensitive) is never reformatted, whatever the options. Statements the IslandSQL grammar doesn't support are passed through with their original whitespace.
