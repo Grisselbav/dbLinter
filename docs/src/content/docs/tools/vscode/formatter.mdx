@@ -46,12 +46,42 @@ Run the command `Formatter Settings` to edit the options of the `User` or `Works
 - **`Save`, `Reset`, `Discard`**<br/>
   `Save` saves the changes in the selected scope. `Reset` removes all formatter settings from the selected scope (saved with `Save`).
   `Discard` discards all unsaved changes. Each option can also be reset individually, like `Reset Setting` in the VS Code settings editor.
+- **`Use dbLinter Configuration`**<br/>
+  Changes the setting `dblinter.formatter.fromConfig`, see [Format According to the dbLinter Configuration](#format-according-to-the-dblinter-configuration).
 - **`From Config`**<br/>
   Applies the formatter options of the dbLinter configuration (parameters of rule G-0010) as unsaved changes.
 - **`To Config`**<br/>
   Saves the formatter options shown in the window in the dbLinter configuration (parameters of rule G-0010).
   This requires the `Config` [feature](/dbLinter/tools/web-gui/security/#features) of the access token.
   Options that the dbLinter server does not support yet are not saved. They are named in a message.
+
+## Format According to the dbLinter Configuration
+
+Set `dblinter.formatter.fromConfig` to `true` to share one formatting style within a team without copying formatter settings:
+
+```json
+{
+  "dblinter.formatter.fromConfig": true,
+  "editor.formatOnSave": true
+}
+```
+
+`Format Document`, `Format Selection`, `Format on Save` and `Format Workspace` then use the formatter options of the dbLinter configuration (parameters of rule G-0010).
+The other `dblinter.formatter.*` settings and the five VS Code settings mentioned above are ignored for formatting.
+Changes in the dbLinter configuration apply as soon as the extension reads the configuration again.
+
+The setting works in the `User` and `Workspace` settings. The default is `false`.
+Add it to the `.vscode/settings.json` file of a repository to use it for the whole team.
+
+Rule G-0010 must be enabled in the configuration. Otherwise, files are not formatted and a warning is shown.
+Without this setting, the formatter does not depend on rule G-0010.
+
+:::note
+The VS Code settings `editor.tabSize`, `editor.insertSpaces`, `files.trimTrailingWhitespace`, `files.insertFinalNewline` and `files.trimFinalNewlines` still apply when typing and saving.
+Set them to the values of the dbLinter configuration. Otherwise, rule G-0010 can report a file after saving it.
+:::
+
+The [format](/dbLinter/tools/cli/format/#arguments) command of the CLI provides the same with `--fromConfig=true`.
 
 ## Formatting Check
 
