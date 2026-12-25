@@ -17,6 +17,8 @@ Within a group, the options are sorted by name.
 
 The values of `accessToken` and `connPassword` are masked (`***`).
 The command does not access the dbLinter server, so no access token is required.
+Therefore, with [`fromConfig=true`](/dbLinter/tools/cli/format/#arguments), the formatter options of the dbLinter configuration are not displayed.
+Formatter options in property files and environment variables are listed, even though the `format` command ignores them in this case.
 
 The command returns exit code `2` if an option or argument is invalid. Otherwise, it returns `0`.
 

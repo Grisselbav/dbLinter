@@ -178,7 +178,7 @@ Formats SQL and PL/SQL code using the formatter options. Documentation: <https:/
 
 Available since dbLinter 1.14.0. On older versions, `format` fails with `Unknown command format.`, or with `Unknown option <name>.` when a formatter option is passed (options are validated before the command). In either case nothing is formatted. Run `dblinter version` and, if it's below 1.14.0, tell the user to upgrade instead of changing the options.
 
-Syntax: `dblinter [<options>] format [--parallel=<n>] [--<formatterOption>=<value>...] [<paths...>]`
+Syntax: `dblinter [<options>] format [--parallel=<n>] [--fromConfig=<boolean>] [--dryRun=<boolean>] [--<formatterOption>=<value>...] [<paths...>]`
 
 What the command does:
 
@@ -186,7 +186,7 @@ What the command does:
 - Selects files like `check` does: the configuration's include/exclude glob patterns, optionally narrowed by `<paths...>` (which must come last). Scoping works exactly as described for `check` above, including the `git diff --name-only --diff-filter=ACMR --relative <branch>` recipe for "format my changes" — there's just no `--newCodeOnly` flag, so whole files are formatted.
 - Files that can't be formatted (e.g. syntax errors) are left unchanged. The reason goes to the log file only, and **no log file is written unless `--logFile` is given** — so always pass `--logFile=dblinter.format.log`.
 - Produces no report files; `--outputFormats` and `--outputName` don't apply. The console prints one `Processed <file> (i/n) in <t> sec.` line per file, with `Formatted.` appended when the file changed, and ends with `Formatted X of Y files in T sec.`
-- Exit code `1` if a formatted file couldn't be written (also printed to stderr), if the options are invalid, or if the language server reports an error (e.g. authentication or configuration); `0` otherwise. Unlike `check`, a non-zero exit here is always a real failure.
+- Exit code `1` if a formatted file couldn't be written (also printed to stderr), if rule G-0010 is not enabled with `--fromConfig=true`, or if the language server reports an error (e.g. authentication or configuration); `2` if an option is invalid; `3` if files would change in a dry run; `0` otherwise. Unlike `check`, a non-zero exit here is a real failure, except for `3`.
 
 #### Formatter options: defaults unless the user asks otherwise
 
@@ -197,6 +197,16 @@ When the user adds style wishes — "format with leading commas", "uppercase key
 A command-line flag always wins over the same option in a properties file or an environment variable, and it applies to this run only. If `dblinter.properties` (or a file named by `--options`/`DBLINTER_OPTIONS`) sets an option the user overrides, mention that the run deviates from the shared settings, so they can decide whether to change the file instead.
 
 Option names are case-sensitive (`--leadingComma`, not `--leadingcomma`); values are not. The CLI validates all options before touching any file. It stops with `Unknown option <name>.` or `Invalid value '<value>' for option <name>. Valid values are: …`, so if a flag you derived is rejected, nothing was formatted. If the rejected name is spelled exactly as in `references/formatting.md`, the CLI is probably older than 1.14.0 (see above). Otherwise, fix the flag or ask the user.
+
+#### Formatting according to the configuration (`--fromConfig=true`)
+
+Pass `--fromConfig=true` when the user wants the style of the dbLinter configuration: "format according to our configuration", "use the team's G-0010 settings", or "format so that `check` doesn't report G-0010". The formatter options are then the parameters of rule G-0010.
+
+- Only formatter options on the command line override them, e.g. `--fromConfig=true --maxLineSize=80`. Formatter options in properties files and environment variables are ignored. Mention that a run with overrides can cause G-0010 issues.
+- The console prints `Using formatter options of configuration <name>.`, with `(overridden: <options>)` if there are any. Include it in your report.
+- If rule G-0010 is not enabled in the configuration, the command stops with `Rule G-0010 is not enabled in configuration <name>. It is required for fromConfig=true.` and exit code `1`; nothing is formatted. Tell the user, don't silently retry without `--fromConfig`.
+- Available since dbLinter 1.15.0. Older versions stop with `Unknown option fromConfig.`; suggest an upgrade, or `dblinter fix --ruleFilter=G-0010`, which applies the same style without overrides (1.14.0 or later).
+- `fromConfig=true` can also be set in `dblinter.properties`. Pass `--fromConfig=false` only when the user explicitly wants the local options instead.
 
 #### Before formatting: protect uncommitted work
 
