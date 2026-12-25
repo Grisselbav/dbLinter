@@ -87,7 +87,8 @@ The following output is produced and accessible in the `Command Line` view.
 
 To format all files in the workspace, right-click on `Format` in the view and select `Format Workspace`.
 After confirming, unsaved editors are saved and a terminal window runs the [format](/dbLinter/tools/cli/format/) command
-with the [formatter settings](/dbLinter/tools/vscode/settings/#formatter) of VS Code.
+with the [formatter settings](/dbLinter/tools/vscode/settings/#formatter) of VS Code,
+or with the formatter options of the dbLinter configuration if `dblinter.formatter.fromConfig` is `true`.
 Changed files are overwritten without backup. The terminal shows the progress and a summary.
 
 ![CLI Format](../../../../assets/images/vscode/cli-integration.png)

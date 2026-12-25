@@ -99,7 +99,7 @@ Arguments are used when the semantics change for a command.
     Parameters with invalid values are reported in the log file and the default is used, as in rule G-0010.<br/>
     Without overrides, the result complies with rule G-0010.
     Set `fromConfig=true` in the `dblinter.properties` file of the workspace to always format according to the configuration.
-    `Format Workspace` in VS Code is not affected, it always uses the VS Code settings.
+    `Format Workspace` in VS Code is not affected, it uses the VS Code setting [`dblinter.formatter.fromConfig`](/dbLinter/tools/vscode/settings/#formatter).
 
 - `dryRun`<br/>
     If set to `true`, the files that would change are reported but no files are written.
