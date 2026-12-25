@@ -5,7 +5,8 @@ sidebar:
   order: 45
 ---
 
-This command formats SQL and PL/SQL code in the workspace using the formatter options described below.
+This command formats SQL and PL/SQL code in the workspace using the [formatter options](#formatter-options) described below.
+With [`--fromConfig=true`](#arguments), it uses the formatter options of the dbLinter configuration (parameters of rule G-0010).
 This feature is only available with an [Essential](/dbLinter/getting-started/essential-subscription/)
 or [Professional Subscription](/dbLinter/getting-started/professional-subscription/).
 
@@ -19,12 +20,13 @@ Such files are not distinguishable from files that are already formatted, also n
 With `--dryRun=true`, the files that would change are reported, but no file is written.
 This is useful to check the formatting in a CI pipeline, using the formatter options passed to the CLI.
 To check the formatting according to the formatter options of the dbLinter configuration instead,
-use the [check](/dbLinter/tools/cli/check/) command with rule G-0010.
+add `--fromConfig=true` or use the [check](/dbLinter/tools/cli/check/) command with rule G-0010.
 
 The command returns the following exit codes:
 
 - `0`: Success.
-- `1`: A formatted file cannot be written, or the language server reports an error (for example, an authentication error).
+- `1`: A formatted file cannot be written, the language server reports an error (for example, an authentication error),
+  or rule G-0010 is not enabled in the configuration when using `--fromConfig=true`.
 - `2`: An option or argument is invalid.
 - `3`: Files would be changed in a dry run.
 
@@ -51,6 +53,8 @@ to share them within a team. A `dblinter.properties` file in the workspace is lo
 If an option is set in more than one place, the [order of precedence](/dbLinter/tools/cli/options/#order-of-precedence)
 applies. For example, `--leadingComma=true` on the command line overrides `leadingComma=false` in `dblinter.properties`.
 Option names are case-sensitive. Unknown options and invalid values are reported before any file is formatted.
+
+To share the formatter options in the dbLinter configuration instead of a property file, use the argument [`fromConfig`](#arguments).
 
 ## Argument Syntax
 
@@ -84,6 +88,18 @@ Arguments are used when the semantics change for a command.
     To achieve better performance with higher values, you need enough free system resources.
     Also consider increasing the maximum heap space using the `JAVA_OPTS` environment variable.
     For example, `export JAVA_OPTS=-Xmx=32G` to set the maximum heap size to 32GB.
+
+- `fromConfig`<br/>
+    If set to `true`, the formatter options of the dbLinter configuration are used.
+    These are the parameters of rule G-0010, which must be enabled in the configuration.
+    Otherwise, the command fails and no file is changed.
+    The default is `false`.<br/>
+    Only formatter options passed on the command line override the options of the configuration.
+    Formatter options in property files and environment variables are ignored, but still validated.
+    Parameters with invalid values are reported in the log file and the default is used, as in rule G-0010.<br/>
+    Without overrides, the result complies with rule G-0010.
+    Set `fromConfig=true` in the `dblinter.properties` file of the workspace to always format according to the configuration.
+    `Format Workspace` in VS Code is not affected, it always uses the VS Code settings.
 
 - `dryRun`<br/>
     If set to `true`, the files that would change are reported but no files are written.
@@ -138,6 +154,19 @@ Processed examples/Core-G-1920.sql (23/25) in 0.002 sec.
 Processed examples/Core-G-1910.sql (24/25) in 0.010 sec. Formatted.
 Processed install.sql (25/25) in 0.165 sec.
 Formatted 12 of 25 files in 1.873 sec.
+```
+
+Format according to the dbLinter configuration, but limit the line size to 80 characters:
+
+```bash
+dblinter format --fromConfig=true --maxLineSize=80
+```
+
+The first lines of the console output look like this:
+
+```
+Using connection to jdbc:oracle:thin:@localhost:1521/freepdb1 with user DBL_READ
+Using formatter options of configuration Default (overridden: maxLineSize).
 ```
 
 ## Formatter Options

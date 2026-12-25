@@ -112,6 +112,8 @@ Commands:
     <paths...>                 Files and directories to analyse.
   format [<args>]              Format SQL and PL/SQL code in current directory.
     --parallel=<n>             Number of files formatted in parallel.
+    --fromConfig=<boolean>     Use the formatter options of the configuration (rule G-0010),
+                               overridden by those on the command line only (true, false).
     --dryRun=<boolean>         Report the changes without writing files (true, false).
     --<option>=<value>         Formatter option, see Formatter options.
     <paths...>                 Files and directories to format.
