@@ -28,6 +28,21 @@ import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 3. Optionally set the `JAVA_OPTS` or `DBLINTER_OPTS` environment variable before calling dblinter to control the JVM options to use.
 </Steps>
 </TabItem>
+<TabItem label="Windows">
+<Steps>
+1. Install JDK 17 or newer, if not already available in `PATH` or `JAVA_HOME`.
+2. Run this command in PowerShell. Administrator rights and a change of the execution policy are not required:
+    ```powershell
+    irm https://github.com/Grisselbav/dbLinter/releases/latest/download/install-dblinter.ps1 | iex
+    ```
+   This executes the script [install-dblinter.ps1](https://github.com/Grisselbav/dbLinter/releases/latest/download/install-dblinter.ps1) of the latest release. Download it to inspect it first.
+   The script verifies the SHA-256 digest of the downloaded ZIP file, installs dbLinter in `%LOCALAPPDATA%\Grisselbav\dbLinter` and adds this folder to the `PATH` of the current user.
+3. Optionally set the `JAVA_HOME` environment variable before calling dblinter to control the Java version to use.
+4. Optionally set the `JAVA_OPTS` or `DBLINTER_OPTS` environment variable before calling dblinter to control the JVM options to use.
+</Steps>
+
+If your organisation does not allow running scripts from the internet, use the ZIP download.
+</TabItem>
 <TabItem label="ZIP Download">
 <Steps>
 1. Download `dblinter-x.y.z.zip` from https://github.com/Grisselbav/dbLinter/releases.
@@ -60,10 +75,45 @@ import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
     ```
 </Steps>
 </TabItem>
+<TabItem label="Windows">
+<Steps>
+1. Stop all running `dblinter` commands.
+2. Run the installation command again in PowerShell:
+    ```powershell
+    irm https://github.com/Grisselbav/dbLinter/releases/latest/download/install-dblinter.ps1 | iex
+    ```
+   If the update fails, the existing installation is kept.
+</Steps>
+</TabItem>
 <TabItem label="ZIP Download">
 <Steps>
 1. Download the latest `dblinter-x.y.z.zip` from https://github.com/Grisselbav/dbLinter/releases.
 2. Extract the contents of the ZIP file, replacing the files in your existing dblinter folder (the one already on your operating system's path).
+</Steps>
+</TabItem>
+</Tabs>
+
+## Uninstallation
+
+<Tabs>
+<TabItem label="Homebrew">
+<Steps>
+1. Uninstall dblinter:
+    ```bash
+    brew uninstall dblinter
+    ```
+</Steps>
+</TabItem>
+<TabItem label="Windows">
+<Steps>
+1. Delete the folder `%LOCALAPPDATA%\Grisselbav\dbLinter`.
+2. Remove this folder from the `PATH` environment variable of your user.
+</Steps>
+</TabItem>
+<TabItem label="ZIP Download">
+<Steps>
+1. Delete the folder containing the dbLinter executable files.
+2. Remove this folder from your operating system's path.
 </Steps>
 </TabItem>
 </Tabs>
