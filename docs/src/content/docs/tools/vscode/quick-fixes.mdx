@@ -43,14 +43,23 @@ The `Fix all problems.` option produces the following result:
 ## @dbLinter Ignore Marker Comment
 
 If you cannot fix a problem or choose to accept it, add a `@dbLinter ignore(...)` marker comment to suppress it.
+For a problem in SQL or PL/SQL code, the last quick fix is `Add @dbLinter ignore marker with reason: ...`.
+It adds the marker to the line of the problem. If the reason ends with `because ...`, replace the `...` with your reason.
+
+The quick fix is not available for the following rules:
+
+- G-0010 (formatting): Use the quick fix `Add @formatter:off marker with reason: because ....` instead. It keeps the format of the file, or of the code block in APEXlang and Markdown files. Add a `@formatter:on` marker to limit the scope.
+- G-1920 (syntax errors), G-1930 (parsing time) and G-1940 (checking time).
+
 See [Ignoring Issues](/dbLinter/reference/ignoring-issues/#dblinter-ignore-marker-comment) for the syntax, scope and examples.
 For APEXlang files, use [`.dblinterapxignore`](#dblinterapxignore) to preserve exceptions across application exports.
 
 ## .dblinterapxignore
 
-For some rules, the last quick fix of a problem in an APEXlang file is `Add entry to .dblinterapxignore with reason: ...`.
-It adds an entry to the [`.dblinterapxignore`](/dbLinter/reference/ignoring-issues/#dblinterapxignore) file in the workspace root and opens the file.
+The last quick fix of a problem in an APEXlang file is `Add entry to .dblinterapxignore with reason: ...`.
+It adds an entry with the narrowest possible scope to the [`.dblinterapxignore`](/dbLinter/reference/ignoring-issues/#dblinterapxignore) file in the workspace root and opens the file.
 The file is created if it does not exist.
+For a problem in a SQL or PL/SQL code block of an APEXlang file, the quick fix adds a [marker comment](#dblinter-ignore-marker-comment) instead.
 
 If the reason ends with `because ...`, the `...` is selected. Replace it with your reason.
 **The entry takes effect when you save the file.** You can undo the change like any other change in the editor.
