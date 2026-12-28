@@ -112,9 +112,9 @@ The following LSP methods are implemented:
 | [shutdown](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#shutdown) | Close the dbLinter session and free resources. |
 | [exit](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#exit) | Exit the language server. |
 | [workspace/didChangeConfiguration](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeConfiguration) | Apply a configuration according to the client settings. |
-| [workspace/didChangeWorkspaceFolders](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeWorkspaceFolders) | Update the workspace folders for `.dblinterapxignore` files. |
-| [workspace/didChangeWatchedFiles](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeWatchedFiles) | Accepted, no action. |
-| [textDocument/diagnostic](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_diagnostic) | Get the issues for an URI. |
+| [workspace/didChangeWorkspaceFolders](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeWorkspaceFolders) | Update the workspace folders for `.dblinterapxignore` files and refresh the issues of open files. |
+| [workspace/didChangeWatchedFiles](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspace_didChangeWatchedFiles) | Refresh the issues of open files when a `.dblinterapxignore` file is created, changed or deleted. |
+| [textDocument/diagnostic](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_diagnostic) | Get the issues for an URI, or the information that they are unchanged. |
 | [textDocument/didOpen](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didOpen) | Add an URI and its content to the cache. |
 | [textDocument/didChange](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didChange) | Update the content of an URI in the cache. |
 | [textDocument/didSave](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_didSave) | Mark the content of an URI as saved. |
@@ -123,6 +123,12 @@ The following LSP methods are implemented:
 | [codeAction/resolve](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#codeAction_resolve) | Apply a quick fix. |
 | [textDocument/formatting](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_formatting) | Format an URI. |
 | [textDocument/rangeFormatting](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_rangeFormatting) | Format a text range of an URI. |
+
+The Language Server sends the following requests to clients that support them:
+
+| Method | Description |
+| ------ | ----------- |
+| [workspace/diagnostic/refresh](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#diagnostic_refresh) | Ask the client to request the issues of the open files again. Used by the [VS Code Extension](#vs-code-extension). |
 
 Additionally, the Language Server implements the following non-standard JSON-RPC methods used by the [VS Code Extension](#vs-code-extension),
 the [CLI](#cli) and the [SonarQube Plugin](#sonarqube-plugin):
