@@ -202,8 +202,19 @@ select decode(dummy, 'X', 1
   from dual;
 ```
 
+Without `@formatter:on`, formatting is disabled up to the end of the file.
+
 The scope of the marker comments remains unchanged.
 This means that the standard formatting rules apply to these comments.
+
+Use multi-line comments to preserve only a part of a statement. In the next example, the rest of the statement is still formatted:
+
+```sql
+select a, b
+  from t
+ where a in (/* @formatter:off */ 1,2,3,  10,20,30 /* @formatter:on */)
+   and b = 1;
+```
 
 ## Indentation of out-of-scope and hidden tokens
 
