@@ -17,6 +17,7 @@ As a result, no rules will be checked and no issues will be reported.
 
 :::tip
 Update your clients regularly to ensure that your code is checked with the latest validator, which includes new rules and bug fixes.
+Since v1.15.0, dbLinter warns you if a newer Core validator requires an update of the client.
 :::
 
 ## Core Validators
@@ -27,7 +28,8 @@ Although the parser version is based on the IslandSQL version, it is actually a 
 
 | Parser Version | Last Update | Notes                                                                     |
 | :------------: | :---------: | ------------------------------------------------------------------------- |
-|     0.26.1     |   ongoing   | Formatter (G-0010) requiring IslandSQL v0.26.1 and APEXlang-Parser v0.3.0 |
+|     0.26.2     |   ongoing   | Quick fixes for `.dblinterapxignore` requiring dbLinter v1.15.0           |
+|     0.26.1     | 2026-12-28  | Formatter (G-0010) requiring IslandSQL v0.26.1 and APEXlang-Parser v0.3.0 |
 |     0.24.0     | 2026-12-06  | More APEXlang checks requiring APEXlang-Parser v0.2.0                     |
 |     0.23.1     | 2026-06-30  | First APEXlang check for A-1010 (later renamed to A-0770)                 |
 |     0.23.0     | 2026-06-26  |                                                                           |
@@ -47,6 +49,7 @@ As the CLI, the VS Code extension and the SonarQube plugin were all released at 
 
 | Client Version | IslandSQL Version | APEXlang-Parser Version | Parser Version |
 | :------------: | :---------------: | :---------------------: | :------------: |
+|     1.15.0     |      0.26.1       |          0.3.0          |     0.26.2     |
 |     1.14.0     |      0.26.1       |          0.3.0          |     0.26.1     |
 |     1.13.0     |      0.26.0       |          0.3.0          |     0.26.0     |
 |     1.12.0     |      0.25.0       |          0.3.0          |     0.25.0     |

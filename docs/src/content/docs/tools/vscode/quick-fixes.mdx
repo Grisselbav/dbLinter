@@ -44,7 +44,16 @@ The `Fix all problems.` option produces the following result:
 
 If you cannot fix a problem or choose to accept it, add a `@dbLinter ignore(...)` marker comment to suppress it.
 See [Ignoring Issues](/dbLinter/reference/ignoring-issues/#dblinter-ignore-marker-comment) for the syntax, scope and examples.
-For APEXlang files, use [`.dblinterapxignore`](/dbLinter/reference/ignoring-issues/#dblinterapxignore) to preserve exceptions across application exports.
+For APEXlang files, use [`.dblinterapxignore`](#dblinterapxignore) to preserve exceptions across application exports.
+
+## .dblinterapxignore
+
+For some rules, the last quick fix of a problem in an APEXlang file is `Add entry to .dblinterapxignore with reason: ...`.
+It adds an entry to the [`.dblinterapxignore`](/dbLinter/reference/ignoring-issues/#dblinterapxignore) file in the workspace root and opens the file.
+The file is created if it does not exist.
+
+If the reason ends with `because ...`, the `...` is selected. Replace it with your reason.
+**The entry takes effect when you save the file.** You can undo the change like any other change in the editor.
 
 ## AI Fixes
 
