@@ -48,7 +48,7 @@ It adds the marker to the line of the problem. If the reason ends with `because 
 
 The quick fix is not available for the following rules:
 
-- G-0010 (formatting): Use the quick fix `Add @formatter:off marker with reason: because ....` instead. It keeps the format of the file, or of the code block in APEXlang and Markdown files. Add a `@formatter:on` marker to limit the scope.
+- G-0010 (formatting): Use the quick fix `Add @formatter:off marker with reason: because ....` instead. It adds the marker before the statement or declaration with the first difference and keeps the format of the code from there on. See [Scope Reductions](/dbLinter/tools/cli/format/#scope-reductions) to limit the scope.
 - G-1920 (syntax errors), G-1930 (parsing time) and G-1940 (checking time).
 
 See [Ignoring Issues](/dbLinter/reference/ignoring-issues/#dblinter-ignore-marker-comment) for the syntax, scope and examples.
